@@ -12,12 +12,12 @@ import lombok.Setter;
 @Setter
 @Builder
 
-public class CartDTO {
+public class CartsDTO {
 	
 	private Integer id;
 	private Integer userId;
 	private LocalDateTime updatedAt;
-	private List<CartItemDTO> items;
+	private List<CartItemsDTO> items;
 	private BigDecimal total;
 	
 

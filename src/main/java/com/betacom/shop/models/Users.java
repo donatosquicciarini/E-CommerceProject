@@ -40,11 +40,11 @@ public class Users {
 	private String firstName;
 	
 	@Column(
-			name = "lastName",
+			name = "last_name",
 			length=100,
 			nullable = false
 			)
-	private String last_name;
+	private String lastName;
 	
 	@Column(
 			length=100,
@@ -67,7 +67,7 @@ public class Users {
 	private List<Reviews> reviews;
 	
 	@OneToOne(mappedBy = "user")
-	private Cart cart;
+	private Carts cart;
 	
 	@OneToMany(mappedBy = "user")
 	private List<Orders> orders;
