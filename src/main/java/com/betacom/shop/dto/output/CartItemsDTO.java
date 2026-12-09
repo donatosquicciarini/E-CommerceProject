@@ -1,3 +1,4 @@
+package com.betacom.shop.dto.output;
 import java.math.BigDecimal;
 
 import lombok.Builder;
@@ -7,7 +8,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Builder
-public class CartItemDTO {
+public class CartItemsDTO {
 
 	private Integer id;           
 	private Integer variantId;  
