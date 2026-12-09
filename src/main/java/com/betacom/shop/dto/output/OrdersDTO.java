@@ -25,10 +25,10 @@ import lombok.ToString;
 @ToString
 public class OrdersDTO {
 	private Integer id;
-	private Users user;
+	private UsersDTO user;
 	private LocalDateTime orderDate;
 	private OrderStatus status;
 	private Long total;
 	private String shippingAddress;
-	private List<OrderItems> items;
+	private List<OrderItemsDTO> items;
 }

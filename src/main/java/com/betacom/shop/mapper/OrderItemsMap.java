@@ -6,6 +6,7 @@ import com.betacom.shop.dto.output.OrderItemsDTO;
 import com.betacom.shop.dto.output.OrdersDTO;
 import com.betacom.shop.models.OrderItems;
 import com.betacom.shop.models.Orders;
+import com.betacom.shop.models.ProductsVariant;
 
 public class OrderItemsMap {
 	
@@ -15,7 +16,7 @@ public class OrderItemsMap {
 				.orderId(oI.getOrder().getId())
 				.purchasePrice(oI.getPurchasePrice())
 				.quantity(oI.getQuantity())
-				.variant(ProductVariantMap.buildProductVariantDTO(oI.getVariant()))
+				.variant(ProductsVariantMap.buildProductsVariantDTO(oI.getVariant()))
 				.build();
 	}
 	
