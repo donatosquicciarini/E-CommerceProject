@@ -68,4 +68,7 @@ public class Users {
 	
 	@OneToOne(mappedBy = "user")
 	private Carts cart;
+	
+	@OneToMany(mappedBy = "user")
+	private List<Orders> orders;
 }
