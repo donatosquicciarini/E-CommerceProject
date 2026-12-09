@@ -40,11 +40,11 @@ public class Users {
 	private String firstName;
 	
 	@Column(
-			name = "lastName",
+			name = "last_name",
 			length=100,
 			nullable = false
 			)
-	private String last_name;
+	private String lastName;
 	
 	@Column(
 			length=100,
