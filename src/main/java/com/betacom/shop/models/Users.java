@@ -67,5 +67,5 @@ public class Users {
 	private List<Reviews> reviews;
 	
 	@OneToOne(mappedBy = "user")
-	private Cart cart;
+	private Carts cart;
 }
