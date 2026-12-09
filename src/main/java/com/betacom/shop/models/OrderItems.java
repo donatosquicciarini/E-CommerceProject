@@ -31,7 +31,7 @@ public class OrderItems {
 	
 	@ManyToOne
 	@JoinColumn (name="variant_id", nullable=false)
-	private ProductVariant variant;
+	private ProductsVariant variant;
 	
 	@Column (name="quantity", nullable=false)
 	private Integer quantity;
