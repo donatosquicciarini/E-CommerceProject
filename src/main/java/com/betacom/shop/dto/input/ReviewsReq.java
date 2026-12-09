@@ -19,12 +19,12 @@ public class ReviewsReq {
 
 	   private Integer id;
 
-	    @NotNull(message = "Voto non presente") @Min(1) @Max(5)
+	    @NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "Voto non presente") @Min(1) @Max(5)
 	    private Integer rating;
 
 	    @Size(max = 1000)
 	    private String comment;
 
-	    @NotNull(message = "Users id non presente")
+	    @NotNull(groups = {ValidationGroup.Create.class},message = "Users id non presente")
 	    private Integer userId;
 }

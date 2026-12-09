@@ -17,21 +17,21 @@ import lombok.Setter;
 public class UsersReq {
     private Integer id;
 
-    @NotBlank(message = "Username non presente") @Size(max = 100)
+    @NotBlank(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "Username non presente") @Size(max = 100)
     private String username;
 
-    @NotBlank(message = "Nome non presente") @Size(max = 100)
+    @NotBlank(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class},message = "Nome non presente") @Size(max = 100)
     private String firstName;
 
-    @NotBlank(message = "Cognome non presente") @Size(max = 100)
+    @NotBlank(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class},message = "Cognome non presente") @Size(max = 100)
     private String lastName;
 
-    @NotBlank(message = "Password non presente") @Size(min = 8, max = 100)
+    @NotBlank(groups = {ValidationGroup.Create.class}, message = "Password non presente") @Size(min = 8, max = 100)
     private String password;
 
-    @NotBlank(message = "Email non presente") @Email @Size(max = 100)
+    @NotBlank(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class},message = "Email non presente") @Email @Size(max = 100)
     private String email;
 
-	@NotBlank(message = "Ruolo non presente")
+	@NotBlank(groups = {ValidationGroup.Create.class},message = "Ruolo non presente")
     private String role;
 }
