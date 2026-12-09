@@ -14,10 +14,10 @@ public class CartItemsMap {
 				.variantId(c.getVariant().getId()) 
 				.size(c.getVariant().getSize().name()) 
 				.color(c.getVariant().getColor().name())
-				.name(c.getVariant().getProduct().getName()) 
-				.imageUrl(c.getVariant().getProduct().getImageUrl()) 
-				.price(c.getVariant().getProduct().getPrice()) 
-				.subtotal(c.getVariant().getProduct().getPrice().multiply(BigDecimal.valueOf(c.getQuantity()))) // prezzo																							// ×
+				.name(c.getVariant().getProducts().getName()) 
+				.imageUrl(c.getVariant().getProducts().getImageUrl()) 
+				.price(c.getVariant().getProducts().getPrice()) 
+				.subtotal(c.getVariant().getProducts().getPrice().multiply(BigDecimal.valueOf(c.getQuantity()))) // prezzo																							// ×
 																												// quantità
 				.build();
 	}
