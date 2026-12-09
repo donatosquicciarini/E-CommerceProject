@@ -16,7 +16,9 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "cart_items",
-uniqueConstraints = @UniqueConstraint(columnNames = {"cart_id", "variant_id"}))public class CartItem {
+uniqueConstraints = @UniqueConstraint(columnNames = {"cart_id", "variant_id"}))
+
+public class CartItem {
 	
 	@Id
 	@GeneratedValue (strategy = GenerationType.IDENTITY)
