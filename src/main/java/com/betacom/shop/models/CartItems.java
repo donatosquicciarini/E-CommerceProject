@@ -26,7 +26,7 @@ public class CartItems {
 	
 	@ManyToOne
 	@JoinColumn (name="variant_id", nullable=false)
-	private ProductVariant variant;
+	private ProductsVariant variant;
 	
 	@ManyToOne
 	@JoinColumn (name="cart_id", nullable=false)
