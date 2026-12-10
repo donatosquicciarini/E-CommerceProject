@@ -1,6 +1,6 @@
 package com.betacom.shop.dto.output;
 
-import com.betacom.shop.models.ProductsVariant;
+import com.betacom.shop.dto.output.ProductsVariantDTO;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,7 +18,7 @@ import lombok.ToString;
 public class OrderItemsDTO {
 	private Integer id;
 	private Integer orderId;
-	private ProductsVariant variant;
+	private ProductsVariantDTO variant;
 	private Integer quantity;
 	private Long purchasePrice;
 }
