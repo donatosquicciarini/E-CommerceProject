@@ -49,6 +49,17 @@ public class OrdersController {
 					);
 	}
 	
+	@PatchMapping("/changeStatus")
+	public ResponseEntity<ResponseDTO> changeStatus(
+						@RequestParam Integer id,
+						@RequestParam OrderStatus status) throws Exception{
+		ordersS.changeStatus(id, status);
+		return ResponseEntity.ok(ResponseDTO.builder()
+				.msg("Status updated")
+				.build()
+				);
+	}
+
 	@GetMapping("/list")
 	public ResponseEntity<Object> list() throws Exception{
 		return ResponseEntity.ok(ordersS.list());

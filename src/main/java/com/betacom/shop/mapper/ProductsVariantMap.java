@@ -32,7 +32,8 @@ public class ProductsVariantMap {
         variant.setSize(req.getSize());
         variant.setColor(req.getColor());
         variant.setStockQuantity(req.getStockQuantity());
-        variant.setActive(req.getActive());
+        // se non specificato, la variante nasce attiva
+        variant.setActive(req.getActive() != null ? req.getActive() : true);
         return variant;
     }
 
@@ -40,6 +41,7 @@ public class ProductsVariantMap {
         variant.setSize(req.getSize());
         variant.setColor(req.getColor());
         variant.setStockQuantity(req.getStockQuantity());
-        variant.setActive(req.getActive());
+        // active cambia solo se il client lo manda
+        if (req.getActive() != null) variant.setActive(req.getActive());
     }
 }

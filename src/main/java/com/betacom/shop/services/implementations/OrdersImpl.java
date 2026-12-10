@@ -13,7 +13,9 @@ import com.betacom.shop.dto.output.OrdersDTO;
 import com.betacom.shop.enums.OrderStatus;
 import com.betacom.shop.exceptions.ShopException;
 import com.betacom.shop.mapper.OrdersMap;
+import com.betacom.shop.models.OrderItems;
 import com.betacom.shop.models.Orders;
+import com.betacom.shop.models.ProductsVariant;
 import com.betacom.shop.models.Users;
 import com.betacom.shop.repositories.IOrdersRepository;
 import com.betacom.shop.repositories.IUsersRepository;
@@ -40,7 +42,7 @@ public class OrdersImpl implements IOrdersServices {
 
 
         Users user = usersR.findById(req.getUserId())
-            .orElseThrow(() ->new ShopException("usr-ntfnd"));
+            .orElseThrow(() ->new ShopException("user-ntfnd"));
 
 
         Orders ord = new Orders();
@@ -70,16 +72,53 @@ public class OrdersImpl implements IOrdersServices {
         log.debug("Ordine creato con id: {}", ord.getId());
     }
 
+	@Transactional
 	@Override
 	public void update(OrdersReq req) throws Exception {
 		log.debug("Update order {}", req);
-		Orders ord = ordersR.findById(req.getId()) 
+		Orders ord = ordersR.findById(req.getId())
 				.orElseThrow(() -> new ShopException("ord-ntfnd"));
-		
+
+		// l'indirizzo si può cambiare solo prima della spedizione
+		if (ord.getStatus() != OrderStatus.PENDING_PAYMENT && ord.getStatus() != OrderStatus.PAID)
+			throw new ShopException("ord-not-editable");
+
 		if (req.getShippingAddress() != null) ord.setShippingAddress(req.getShippingAddress());
 		ordersR.save(ord);
-		
+
 		log.debug("Ordine aggiornato con id: {}", ord.getId());
+	}
+
+	@Transactional
+	@Override
+	public void changeStatus(Integer id, OrderStatus status) throws Exception {
+		log.debug("changeStatus {} -> {}", id, status);
+		Orders ord = ordersR.findById(id)
+				.orElseThrow(() -> new ShopException("ord-ntfnd"));
+
+		if (status == null || !transizioneAmmessa(ord.getStatus(), status))
+			throw new ShopException("ord-status-invalid");
+
+		// ordine annullato: i pezzi tornano disponibili in magazzino
+		if (status == OrderStatus.CANCELLED) {
+			for (OrderItems item : ord.getItems()) {
+				ProductsVariant v = item.getVariant();
+				v.setStockQuantity(v.getStockQuantity() + item.getQuantity());
+			}
+		}
+
+		ord.setStatus(status);
+		ordersR.save(ord);
+	}
+
+	// passaggi di stato consentiti; DELIVERED e CANCELLED sono finali
+	private boolean transizioneAmmessa(OrderStatus da, OrderStatus a) {
+		return switch (da) {
+			case PENDING_PAYMENT -> a == OrderStatus.PAID || a == OrderStatus.CANCELLED;
+			case PAID -> a == OrderStatus.SHIPPED || a == OrderStatus.CANCELLED;
+			case SHIPPED -> a == OrderStatus.DELIVERED;
+			default -> false;
+		};
 	}
 
 	@Override

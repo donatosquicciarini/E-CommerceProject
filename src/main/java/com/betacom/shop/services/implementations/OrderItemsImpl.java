@@ -52,6 +52,11 @@ public class OrderItemsImpl implements IOrderItemsServices {
             throw new ShopException("var-ntact");
         }
 
+        // anche il prodotto deve essere attivo
+        if (!Boolean.TRUE.equals(variant.getProduct().getActive())) {
+            throw new ShopException("prod-ntact");
+        }
+
         if (variant.getStockQuantity() < req.getQuantity()) {
             throw new ShopException("stock-insuff");
         }

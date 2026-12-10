@@ -17,6 +17,7 @@ import com.betacom.shop.dto.input.ValidationGroup;
 import com.betacom.shop.dto.output.ResponseDTO;
 import com.betacom.shop.enums.Color;
 import com.betacom.shop.enums.Size;
+import com.betacom.shop.exceptions.ShopException;
 import com.betacom.shop.services.interfaces.IProductsVariantServices;
 
 import lombok.RequiredArgsConstructor;
@@ -64,7 +65,8 @@ public class ProductsVariantController {
     @GetMapping("/getById")
     public ResponseEntity<Object> getById(@RequestParam Integer id) throws Exception {
         log.debug("getById {}", id);
-        return ResponseEntity.ok(productsVariantS.findById(id));
+        return ResponseEntity.ok(productsVariantS.findById(id)
+                .orElseThrow(() -> new ShopException("var-ntfnd")));
     }
 
     @GetMapping("/list/product/{productId}")
