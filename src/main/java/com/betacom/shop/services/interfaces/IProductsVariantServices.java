@@ -12,7 +12,7 @@ public interface IProductsVariantServices {
 
     ProductsVariantDTO create(ProductsVariantReq req);
 
-    ProductsVariantDTO update(Integer id, ProductsVariantReq req);
+    ProductsVariantDTO update(ProductsVariantReq req);
 
     Optional<ProductsVariantDTO> findById(Integer id);
 
@@ -25,8 +25,6 @@ public interface IProductsVariantServices {
     List<ProductsVariantDTO> findByColor(Color color);
 
     List<ProductsVariantDTO> findByActive(Boolean active);
-
-    Optional<ProductsVariantDTO> findBySku(String sku);
 
     ProductsVariantDTO delete(Integer id);
 }

@@ -15,9 +15,7 @@ public class ProductsVariantMap {
                 .productId(variant.getProduct().getId())
                 .size(variant.getSize())
                 .color(variant.getColor())
-                .price(variant.getPrice())
-                .stock(variant.getStock())
-                .sku(variant.getSku())
+                .stockQuantity(variant.getStockQuantity())
                 .active(variant.getActive())
                 .build();
     }
@@ -33,9 +31,7 @@ public class ProductsVariantMap {
         variant.setProduct(product);
         variant.setSize(req.getSize());
         variant.setColor(req.getColor());
-        variant.setPrice(req.getPrice());
-        variant.setStock(req.getStock());
-        variant.setSku(req.getSku());
+        variant.setStockQuantity(req.getStockQuantity());
         variant.setActive(req.getActive());
         return variant;
     }
@@ -43,9 +39,7 @@ public class ProductsVariantMap {
     public static void updateProductsVariant(ProductsVariantReq req, ProductsVariant variant) {
         variant.setSize(req.getSize());
         variant.setColor(req.getColor());
-        variant.setPrice(req.getPrice());
-        variant.setStock(req.getStock());
-        variant.setSku(req.getSku());
+        variant.setStockQuantity(req.getStockQuantity());
         variant.setActive(req.getActive());
     }
 }
