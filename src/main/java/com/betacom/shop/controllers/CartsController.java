@@ -16,7 +16,7 @@ import com.betacom.shop.dto.output.CartsDTO;
 import com.betacom.shop.dto.output.ResponseDTO;
 import com.betacom.shop.services.interfaces.ICartsServices;
 
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import org.springframework.web.bind.annotation.RequestBody;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 @Slf4j

@@ -1,0 +1,21 @@
+package com.betacom.shop;
+
+import org.junit.platform.suite.api.SelectClasses;
+import org.junit.platform.suite.api.Suite;
+
+import com.betacom.shop.reviews.ReviewsControllerTest;
+import com.betacom.shop.reviews.ReviewsServiceTest;
+import com.betacom.shop.users.UsersControllerTest;
+import com.betacom.shop.users.UsersServiceTest;
+
+@Suite
+@SelectClasses({
+	ECommerceProjectApplicationTests.class,
+	UsersServiceTest.class,
+	UsersControllerTest.class,
+	ReviewsServiceTest.class,
+	ReviewsControllerTest.class
+})
+public class SuiteClass {
+
+}
