@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.betacom.shop.dto.input.CartItemReq;
 import com.betacom.shop.dto.output.CartsDTO;
-import com.betacom.shop.exceptions.ProvaException;
+import com.betacom.shop.exceptions.ShopException;
 import com.betacom.shop.mapper.CartsMap;
 import com.betacom.shop.models.CartItems;
 import com.betacom.shop.models.Carts;
@@ -19,7 +19,7 @@ import com.betacom.shop.repositories.IProductsVariantRepository;
 import com.betacom.shop.repositories.IUsersRepository;
 import com.betacom.shop.services.interfaces.ICartsServices;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -42,7 +42,7 @@ public class CartsImpl implements ICartsServices {
 		}
 
 		Users user = usR.findById(userId)
-				.orElseThrow(() -> new ProvaException("user-ntfnd"));
+				.orElseThrow(() -> new ShopException("user-ntfnd"));
 
 		Carts nuovo = new Carts();
 		nuovo.setUser(user);
@@ -68,7 +68,7 @@ public class CartsImpl implements ICartsServices {
 		Carts cart = findOrCreateCart(req.getUserId());
 
 		ProductsVariant variante = pdR.findById(req.getVariantId())
-				.orElseThrow(() -> new ProvaException("var-ntfnd"));
+				.orElseThrow(() -> new ShopException("var-ntfnd"));
 
 		Optional<CartItems> esistente = itR.findByCartIdAndVariantId(cart.getId(), variante.getId());
 
@@ -93,7 +93,7 @@ public class CartsImpl implements ICartsServices {
 	public void updateItem(CartItemReq req) throws Exception {
 		log.debug("Modifica elemento {}", req);
 		CartItems riga= itR.findById(req.getId())
-				.orElseThrow(()-> new ProvaException("item-ntfnd"));
+				.orElseThrow(()-> new ShopException("cart-item-ntfnd"));
 				
 		riga.setQuantity(req.getQuantity());
 		itR.save(riga);
@@ -105,7 +105,7 @@ public class CartsImpl implements ICartsServices {
 		log.debug("Eliminazione elemento {}", id);
 		
 		CartItems riga = itR.findById(id)
-				.orElseThrow(() -> new ProvaException("item-ntfnd"));
+				.orElseThrow(() -> new ShopException("cart-item-ntfnd"));
 		
 		itR.delete(riga);
 	}
