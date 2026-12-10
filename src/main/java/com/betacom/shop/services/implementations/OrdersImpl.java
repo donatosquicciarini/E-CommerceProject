@@ -83,7 +83,12 @@ public class OrdersImpl implements IOrdersServices {
 		if (ord.getStatus() != OrderStatus.PENDING_PAYMENT && ord.getStatus() != OrderStatus.PAID)
 			throw new ShopException("ord-not-editable");
 
-		if (req.getShippingAddress() != null) ord.setShippingAddress(req.getShippingAddress());
+		// null = indirizzo invariato; vuoto o solo spazi = rifiutato
+		if (req.getShippingAddress() != null) {
+			if (req.getShippingAddress().isBlank())
+				throw new ShopException("ord-no-add");
+			ord.setShippingAddress(req.getShippingAddress());
+		}
 		ordersR.save(ord);
 
 		log.debug("Ordine aggiornato con id: {}", ord.getId());

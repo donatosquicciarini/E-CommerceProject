@@ -38,16 +38,18 @@ public class UsersImpl implements IUsersServices {
 	public void create(UsersReq req) throws Exception {
 		log.debug("create {}", req.getUsername());
 
-		if (usersR.existsByUsername(req.getUsername()))
+		String email = req.getEmail().trim().toLowerCase();
+
+		if (usersR.existsByUsernameIgnoreCase(req.getUsername()))
 			throw new ShopException("user-username-fnd");
-		if (usersR.existsByEmail(req.getEmail()))
+		if (usersR.existsByEmailIgnoreCase(email))
 			throw new ShopException("user-email-fnd");
 
 		Users user = new Users();
 		user.setUsername(req.getUsername());
 		user.setFirstName(req.getFirstName());
 		user.setLastName(req.getLastName());
-		user.setEmail(req.getEmail());
+		user.setEmail(email);
 		user.setPassword(passwordEncoder.encode(req.getPassword()));
 		user.setRole(req.getRole());
 
@@ -62,15 +64,17 @@ public class UsersImpl implements IUsersServices {
 		Users user = usersR.findById(req.getId())
 				.orElseThrow(() -> new ShopException("user-ntfnd"));
 
-		if (!user.getUsername().equals(req.getUsername()) && usersR.existsByUsername(req.getUsername()))
+		String email = req.getEmail().trim().toLowerCase();
+
+		if (!user.getUsername().equalsIgnoreCase(req.getUsername()) && usersR.existsByUsernameIgnoreCase(req.getUsername()))
 			throw new ShopException("user-username-fnd");
-		if (!user.getEmail().equals(req.getEmail()) && usersR.existsByEmail(req.getEmail()))
+		if (!user.getEmail().equalsIgnoreCase(email) && usersR.existsByEmailIgnoreCase(email))
 			throw new ShopException("user-email-fnd");
 
 		user.setUsername(req.getUsername());
 		user.setFirstName(req.getFirstName());
 		user.setLastName(req.getLastName());
-		user.setEmail(req.getEmail());
+		user.setEmail(email);
 
 		if (req.getPassword() != null && !req.getPassword().isBlank())
 			user.setPassword(passwordEncoder.encode(req.getPassword()));

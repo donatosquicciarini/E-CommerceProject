@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.betacom.shop.dto.input.ProductsReq;
 import com.betacom.shop.dto.output.ProductsDTO;
@@ -35,6 +36,7 @@ public class ProductsImpl implements IProductsServices{
 	    @Autowired
 	    private IReviewsRepository reviewsRepository;
 
+	    @Transactional
 	    @Override
 	    public ProductsDTO create(ProductsReq req) {
 
@@ -48,6 +50,7 @@ public class ProductsImpl implements IProductsServices{
 	        return ProductsMap.buildProductsDTO(saved);
 	    }
 
+	    @Transactional
 	    @Override
 	    public ProductsDTO update(Integer id, ProductsReq req) {
 
@@ -64,6 +67,7 @@ public class ProductsImpl implements IProductsServices{
 	        return ProductsMap.buildProductsDTO(saved);
 	    }
 
+	    @Transactional(readOnly = true)
 	    @Override
 	    public Optional<ProductsDTO> findById(Integer id) {
 
@@ -71,6 +75,7 @@ public class ProductsImpl implements IProductsServices{
 	                .map(ProductsMap::buildProductsDTO);
 	    }
 
+	    @Transactional(readOnly = true)
 	    @Override
 	    public List<ProductsDTO> findAll() {
 
@@ -80,6 +85,7 @@ public class ProductsImpl implements IProductsServices{
 	                .collect(Collectors.toList());
 	    }
 
+	    @Transactional(readOnly = true)
 	    @Override
 	    public List<ProductsDTO> findByCategoryId(Integer categoryId) {
 
@@ -89,6 +95,7 @@ public class ProductsImpl implements IProductsServices{
 	                .collect(Collectors.toList());
 	    }
 
+	    @Transactional(readOnly = true)
 	    @Override
 	    public List<ProductsDTO> findByBrand(Brand brand) {
 
@@ -98,6 +105,7 @@ public class ProductsImpl implements IProductsServices{
 	                .collect(Collectors.toList());
 	    }
 
+	    @Transactional(readOnly = true)
 	    @Override
 	    public List<ProductsDTO> findByNameContainingIgnoreCase(String name) {
 
@@ -107,6 +115,7 @@ public class ProductsImpl implements IProductsServices{
 	                .collect(Collectors.toList());
 	    }
 
+	    @Transactional(readOnly = true)
 	    @Override
 	    public List<ProductsDTO> findByActive(Boolean active) {
 
@@ -116,6 +125,7 @@ public class ProductsImpl implements IProductsServices{
 	                .collect(Collectors.toList());
 	    }
 
+	    @Transactional
 	    @Override
 	    public ProductsDTO delete(Integer id) {
 

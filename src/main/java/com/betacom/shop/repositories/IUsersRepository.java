@@ -12,5 +12,8 @@ public interface IUsersRepository extends JpaRepository<Users, Integer> {
 
 	boolean existsByUsername(String username);
 
-	boolean existsByEmail(String email);
+	// confronti senza distinguere maiuscole/minuscole
+	boolean existsByUsernameIgnoreCase(String username);
+
+	boolean existsByEmailIgnoreCase(String email);
 }

@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.betacom.shop.dto.input.CategoriesReq;
 import com.betacom.shop.dto.output.CategoriesDTO;
@@ -25,10 +26,11 @@ public class CategoriesImpl implements ICategoriesServices {
     @Autowired
     private IProductsRepository productsRepository;
 
+    @Transactional
     @Override
     public CategoriesDTO create(CategoriesReq req) {
 
-        if (categoriesRepository.existsByName(req.getName()))
+        if (categoriesRepository.existsByNameIgnoreCase(req.getName()))
             throw new ShopException("cat-fnd");
 
         Categories categories = CategoriesMap.buildCategories(req);
@@ -38,13 +40,14 @@ public class CategoriesImpl implements ICategoriesServices {
         return CategoriesMap.buildCategoriesDTO(saved);
     }
 
+    @Transactional
     @Override
     public CategoriesDTO update(Integer id, CategoriesReq req) {
 
         Categories categories = categoriesRepository.findById(id)
                 .orElseThrow(() -> new ShopException("cat-ntfnd"));
 
-        if (categoriesRepository.existsByNameAndIdNot(req.getName(), id))
+        if (categoriesRepository.existsByNameIgnoreCaseAndIdNot(req.getName(), id))
             throw new ShopException("cat-fnd");
 
         CategoriesMap.updateCategories(req, categories);
@@ -54,6 +57,7 @@ public class CategoriesImpl implements ICategoriesServices {
         return CategoriesMap.buildCategoriesDTO(saved);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public Optional<CategoriesDTO> findById(Integer id) {
 
@@ -61,6 +65,7 @@ public class CategoriesImpl implements ICategoriesServices {
                 .map(CategoriesMap::buildCategoriesDTO);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public List<CategoriesDTO> findAll() {
 
@@ -70,6 +75,7 @@ public class CategoriesImpl implements ICategoriesServices {
                 .collect(Collectors.toList());
     }
 
+    @Transactional
     @Override
     public CategoriesDTO delete(Integer id) {
 

@@ -6,7 +6,7 @@ import com.betacom.shop.models.Categories;
 
 public interface ICategoriesRepository extends JpaRepository<Categories, Integer> {
 
-	boolean existsByName(String name);
+	boolean existsByNameIgnoreCase(String name);
 
-	boolean existsByNameAndIdNot(String name, Integer id);
+	boolean existsByNameIgnoreCaseAndIdNot(String name, Integer id);
 }

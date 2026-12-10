@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.betacom.shop.dto.input.ProductsVariantReq;
 import com.betacom.shop.dto.output.ProductsVariantDTO;
@@ -36,6 +37,7 @@ public class ProductsVariantImpl implements IProductsVariantServices {
     @Autowired
     private ICartItemsRepository cartItemsRepository;
 
+    @Transactional
     @Override
     public ProductsVariantDTO create(ProductsVariantReq req) {
         Products products = productsRepository.findById(req.getProductId())
@@ -50,6 +52,7 @@ public class ProductsVariantImpl implements IProductsVariantServices {
         return ProductsVariantMap.buildProductsVariantDTO(saved);
     }
 
+    @Transactional
     @Override
     public ProductsVariantDTO update(ProductsVariantReq req) {
         ProductsVariant variant = variantRepository.findById(req.getId())
@@ -64,12 +67,14 @@ public class ProductsVariantImpl implements IProductsVariantServices {
         return ProductsVariantMap.buildProductsVariantDTO(saved);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public Optional<ProductsVariantDTO> findById(Integer id) {
         return variantRepository.findById(id)
                 .map(ProductsVariantMap::buildProductsVariantDTO);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public List<ProductsVariantDTO> findAll() {
         return variantRepository.findAll()
@@ -78,6 +83,7 @@ public class ProductsVariantImpl implements IProductsVariantServices {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     @Override
     public List<ProductsVariantDTO> findByProductId(Integer productId) {
         return variantRepository.findByProductId(productId)
@@ -86,6 +92,7 @@ public class ProductsVariantImpl implements IProductsVariantServices {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     @Override
     public List<ProductsVariantDTO> findBySize(Size size) {
         return variantRepository.findBySize(size)
@@ -94,6 +101,7 @@ public class ProductsVariantImpl implements IProductsVariantServices {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     @Override
     public List<ProductsVariantDTO> findByColor(Color color) {
         return variantRepository.findByColor(color)
@@ -102,6 +110,7 @@ public class ProductsVariantImpl implements IProductsVariantServices {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     @Override
     public List<ProductsVariantDTO> findByActive(Boolean active) {
         return variantRepository.findByActive(active)
@@ -110,6 +119,7 @@ public class ProductsVariantImpl implements IProductsVariantServices {
                 .collect(Collectors.toList());
     }
 
+    @Transactional
     @Override
     public ProductsVariantDTO delete(Integer id) {
         ProductsVariant variant = variantRepository.findById(id)
