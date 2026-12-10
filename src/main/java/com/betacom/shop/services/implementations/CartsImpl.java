@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.betacom.shop.dto.input.CartItemReq;
 import com.betacom.shop.dto.output.CartsDTO;
@@ -19,7 +20,6 @@ import com.betacom.shop.repositories.IProductsVariantRepository;
 import com.betacom.shop.repositories.IUsersRepository;
 import com.betacom.shop.services.interfaces.ICartsServices;
 
-import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
