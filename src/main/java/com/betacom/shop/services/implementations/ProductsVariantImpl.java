@@ -11,6 +11,7 @@ import com.betacom.shop.dto.input.ProductsVariantReq;
 import com.betacom.shop.dto.output.ProductsVariantDTO;
 import com.betacom.shop.enums.Color;
 import com.betacom.shop.enums.Size;
+import com.betacom.shop.exceptions.ShopException;
 import com.betacom.shop.mapper.ProductsVariantMap;
 import com.betacom.shop.models.Products;
 import com.betacom.shop.models.ProductsVariant;
@@ -30,7 +31,7 @@ public class ProductsVariantImpl implements IProductsVariantServices {
     @Override
     public ProductsVariantDTO create(ProductsVariantReq req) {
         Products products = productsRepository.findById(req.getProductId())
-                .orElseThrow(() -> new RuntimeException("Prodotto non trovato"));
+                .orElseThrow(() -> new ShopException("prod-ntfnd"));
 
         ProductsVariant variant = ProductsVariantMap.buildProductsVariant(req, products);
         ProductsVariant saved = variantRepository.save(variant);
@@ -40,7 +41,7 @@ public class ProductsVariantImpl implements IProductsVariantServices {
     @Override
     public ProductsVariantDTO update(Integer id, ProductsVariantReq req) {
         ProductsVariant variant = variantRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Variante non trovata"));
+                .orElseThrow(() -> new ShopException("var-ntfnd"));
         ProductsVariantMap.updateProductsVariant(req, variant);
         ProductsVariant saved = variantRepository.save(variant);
         return ProductsVariantMap.buildProductsVariantDTO(saved);
@@ -101,7 +102,7 @@ public class ProductsVariantImpl implements IProductsVariantServices {
     @Override
     public ProductsVariantDTO delete(Integer id) {
         ProductsVariant variant = variantRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Variante non trovata"));
+                .orElseThrow(() -> new ShopException("var-ntfnd"));
         variantRepository.delete(variant);
         return ProductsVariantMap.buildProductsVariantDTO(variant);
     }
