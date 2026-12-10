@@ -1,9 +1,10 @@
 package com.betacom.shop.models;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
-
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -35,8 +36,8 @@ public class Carts {
 	@Column (name="updated_at")
 	private LocalDateTime updatedAt;
 	
-	@OneToMany(mappedBy="cart")
-	private List<CartItems> items;
+	@OneToMany(mappedBy="cart", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<CartItems> items = new ArrayList<>();
 	
 	
 	

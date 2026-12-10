@@ -7,20 +7,17 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.betacom.shop.enums.Color;
 import com.betacom.shop.enums.Size;
-import com.betacom.shop.models.Products;
 import com.betacom.shop.models.ProductsVariant;
 
 public interface IProductsVariantRepository extends JpaRepository<ProductsVariant, Integer> {
 
-    List<ProductsVariant> findByProducts(Products products);
+    List<ProductsVariant> findByProductId(Integer productId);
 
     Optional<ProductsVariant> findBySku(String sku);
 
-    List<ProductsVariant> findByProductsIdAndSizeAndColor(Integer productId, Size size, Color color);
+    Optional<ProductsVariant> findByProductIdAndSizeAndColor(Integer productId, Size size, Color color);
 
-    Boolean existsByProductsAndSizeAndColor(Products products, Size size, Color color);
-
-    List<ProductsVariant> findByProductsId(Integer productId);
+    boolean existsByProductIdAndSizeAndColor(Integer productId, Size size, Color color);
 
     List<ProductsVariant> findBySize(Size size);
 

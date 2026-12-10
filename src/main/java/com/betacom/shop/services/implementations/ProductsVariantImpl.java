@@ -11,7 +11,7 @@ import com.betacom.shop.dto.input.ProductsVariantReq;
 import com.betacom.shop.dto.output.ProductsVariantDTO;
 import com.betacom.shop.enums.Color;
 import com.betacom.shop.enums.Size;
-import com.betacom.shop.mapper.ProductsVariantMapper;
+import com.betacom.shop.mapper.ProductsVariantMap;
 import com.betacom.shop.models.Products;
 import com.betacom.shop.models.ProductsVariant;
 import com.betacom.shop.repositories.IProductsVariantRepository;
@@ -32,41 +32,39 @@ public class ProductsVariantImpl implements IProductsVariantServices {
         Products products = productsRepository.findById(req.getProductId())
                 .orElseThrow(() -> new RuntimeException("Prodotto non trovato"));
 
-        ProductsVariant variant = ProductsVariantMapper.buildProductsVariant(req, products);
+        ProductsVariant variant = ProductsVariantMap.buildProductsVariant(req, products);
         ProductsVariant saved = variantRepository.save(variant);
-        return ProductsVariantMapper.buildProductsVariantDTO(saved);
+        return ProductsVariantMap.buildProductsVariantDTO(saved);
     }
 
     @Override
     public ProductsVariantDTO update(Integer id, ProductsVariantReq req) {
         ProductsVariant variant = variantRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Variante non trovata"));
-        ProductsVariantMapper.updateProductsVariant(req, variant);
+        ProductsVariantMap.updateProductsVariant(req, variant);
         ProductsVariant saved = variantRepository.save(variant);
-        return ProductsVariantMapper.buildProductsVariantDTO(saved);
+        return ProductsVariantMap.buildProductsVariantDTO(saved);
     }
 
     @Override
     public Optional<ProductsVariantDTO> findById(Integer id) {
         return variantRepository.findById(id)
-                .map(ProductsVariantMapper::buildProductsVariantDTO);
+                .map(ProductsVariantMap::buildProductsVariantDTO);
     }
 
     @Override
     public List<ProductsVariantDTO> findAll() {
         return variantRepository.findAll()
                 .stream()
-                .map(ProductsVariantMapper::buildProductsVariantDTO)
+                .map(ProductsVariantMap::buildProductsVariantDTO)
                 .collect(Collectors.toList());
     }
 
     @Override
     public List<ProductsVariantDTO> findByProductId(Integer productId) {
-        Products products = new Products();
-        products.setId(productId);
-        return variantRepository.findByProducts(products)
+        return variantRepository.findByProductId(productId)
                 .stream()
-                .map(ProductsVariantMapper::buildProductsVariantDTO)
+                .map(ProductsVariantMap::buildProductsVariantDTO)
                 .collect(Collectors.toList());
     }
 
@@ -74,7 +72,7 @@ public class ProductsVariantImpl implements IProductsVariantServices {
     public List<ProductsVariantDTO> findBySize(Size size) {
         return variantRepository.findBySize(size)
                 .stream()
-                .map(ProductsVariantMapper::buildProductsVariantDTO)
+                .map(ProductsVariantMap::buildProductsVariantDTO)
                 .collect(Collectors.toList());
     }
 
@@ -82,7 +80,7 @@ public class ProductsVariantImpl implements IProductsVariantServices {
     public List<ProductsVariantDTO> findByColor(Color color) {
         return variantRepository.findByColor(color)
                 .stream()
-                .map(ProductsVariantMapper::buildProductsVariantDTO)
+                .map(ProductsVariantMap::buildProductsVariantDTO)
                 .collect(Collectors.toList());
     }
 
@@ -90,14 +88,14 @@ public class ProductsVariantImpl implements IProductsVariantServices {
     public List<ProductsVariantDTO> findByActive(Boolean active) {
         return variantRepository.findByActive(active)
                 .stream()
-                .map(ProductsVariantMapper::buildProductsVariantDTO)
+                .map(ProductsVariantMap::buildProductsVariantDTO)
                 .collect(Collectors.toList());
     }
 
     @Override
     public Optional<ProductsVariantDTO> findBySku(String sku) {
         return variantRepository.findBySku(sku)
-                .map(ProductsVariantMapper::buildProductsVariantDTO);
+                .map(ProductsVariantMap::buildProductsVariantDTO);
     }
 
     @Override
@@ -105,6 +103,6 @@ public class ProductsVariantImpl implements IProductsVariantServices {
         ProductsVariant variant = variantRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Variante non trovata"));
         variantRepository.delete(variant);
-        return ProductsVariantMapper.buildProductsVariantDTO(variant);
+        return ProductsVariantMap.buildProductsVariantDTO(variant);
     }
 }

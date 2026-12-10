@@ -40,5 +40,5 @@ public class Reviews {
 	
 	@ManyToOne(fetch = FetchType.LAZY) 
 	@JoinColumn(name="product_id", nullable=false) 
-	Products product;
+	private Products product;
 }

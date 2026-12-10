@@ -17,11 +17,11 @@ public class Products {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @ManyToOne
-    @JoinColumn(name = "category_id")
-    private Categories categories;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id", nullable = false)
+    private Categories category;
 
-    @Column(name = "name")
+    @Column(name = "name", nullable = false)
     private String name;
 
     @Enumerated(EnumType.STRING)
@@ -37,6 +37,6 @@ public class Products {
     @Column(name = "image_url")
     private String imageUrl;
 
-    @Column(name = "active")
+    @Column(name = "active", nullable = false)
     private Boolean active;
 }

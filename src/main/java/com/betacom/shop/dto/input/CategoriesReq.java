@@ -15,9 +15,9 @@ import lombok.Setter;
 @Builder
 public class CategoriesReq {
 
-    @NotNull(groups = {ValidationGroup.Update.class}, message = "Id categoria non presente")
+    @NotNull(groups = {ValidationGroup.Update.class}, message = "cat-no-id")
     private Integer id;
 
-    @NotBlank(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "Nome categoria non presente")
+    @NotBlank(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "cat-no-name")
     private String name;
 }

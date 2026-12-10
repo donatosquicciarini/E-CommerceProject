@@ -1,5 +1,6 @@
 package com.betacom.shop.dto.output;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -23,7 +24,7 @@ public class OrdersDTO {
 	private UsersDTO user;
 	private LocalDateTime orderDate;
 	private OrderStatus status;
-	private Long total;
+	private BigDecimal total;
 	private String shippingAddress;
 	private List<OrderItemsDTO> items;
 }

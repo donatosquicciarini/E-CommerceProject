@@ -7,12 +7,12 @@ import com.betacom.shop.dto.output.ProductsVariantDTO;
 import com.betacom.shop.models.Products;
 import com.betacom.shop.models.ProductsVariant;
 
-public class ProductsVariantMapper {
+public class ProductsVariantMap {
 
     public static ProductsVariantDTO buildProductsVariantDTO(ProductsVariant variant) {
         return ProductsVariantDTO.builder()
                 .id(variant.getId())
-                .productId(variant.getProducts().getId())
+                .productId(variant.getProduct().getId())
                 .size(variant.getSize())
                 .color(variant.getColor())
                 .price(variant.getPrice())
@@ -24,13 +24,13 @@ public class ProductsVariantMapper {
 
     public static List<ProductsVariantDTO> buildProductsVariantDTO(List<ProductsVariant> variants) {
         return variants.stream()
-                .map(ProductsVariantMapper::buildProductsVariantDTO)
+                .map(ProductsVariantMap::buildProductsVariantDTO)
                 .toList();
     }
 
-    public static ProductsVariant buildProductsVariant(ProductsVariantReq req, Products products) {
+    public static ProductsVariant buildProductsVariant(ProductsVariantReq req, Products product) {
         ProductsVariant variant = new ProductsVariant();
-        variant.setProducts(products);
+        variant.setProduct(product);
         variant.setSize(req.getSize());
         variant.setColor(req.getColor());
         variant.setPrice(req.getPrice());

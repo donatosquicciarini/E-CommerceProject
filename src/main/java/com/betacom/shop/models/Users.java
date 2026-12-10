@@ -30,7 +30,8 @@ public class Users {
 	
 	@Column(
 			length=100,
-			nullable = false
+			nullable = false,
+			unique = true
 			)
 	private String username;
 	
@@ -56,7 +57,8 @@ public class Users {
 	
 	@Column(
 			length=100,
-			nullable = false
+			nullable = false,
+			unique = true
 			)
 	private String email;
 	

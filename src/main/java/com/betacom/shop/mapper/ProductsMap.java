@@ -10,7 +10,7 @@ public class ProductsMap {
     public static ProductsDTO buildProductsDTO(Products p) {
         return ProductsDTO.builder()
                 .id(p.getId())
-                .categoryId(p.getCategories().getId())
+                .categoryId(p.getCategory().getId())
                 .name(p.getName())
                 .brand(p.getBrand())
                 .description(p.getDescription())

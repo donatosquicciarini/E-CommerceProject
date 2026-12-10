@@ -17,20 +17,20 @@ import lombok.Setter;
 @Builder
 public class ReviewsReq {
 
-	   @NotNull(groups = {ValidationGroup.Update.class})
-	   private Integer id;
+	@NotNull(groups = {ValidationGroup.Update.class}, message = "rev-no-id")
+	private Integer id;
 
-	    @NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "Voto non presente") 
-	    @Min(value = 1, groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "Il voto minimo è 1")
-	    @Max(value = 5, groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "Il voto massimo è 5")
-	    private Integer rating;
+	@NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "rev-no-rating")
+	@Min(value = 1, groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "rev-rating-invalid")
+	@Max(value = 5, groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "rev-rating-invalid")
+	private Integer rating;
 
-	    @Size(max = 1000, groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "Commento troppo lungo (max 1000 caratteri)")
-	    private String comment;
+	@Size(max = 1000, groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "rev-comment-too-long")
+	private String comment;
 
-	    @NotNull(groups = {ValidationGroup.Create.class},message = "Users id non presente")
-	    private Integer userId;
-	    
-	    @NotNull(groups = {ValidationGroup.Create.class},message = "Product id non presente")
-	    private Integer productId;
+	@NotNull(groups = {ValidationGroup.Create.class}, message = "rev-no-user")
+	private Integer userId;
+
+	@NotNull(groups = {ValidationGroup.Create.class}, message = "rev-no-prod")
+	private Integer productId;
 }

@@ -20,26 +20,26 @@ import lombok.Setter;
 @Builder
 public class ProductsReq {
 
-    @NotNull(groups = {ValidationGroup.Update.class},message = "Id prodotto non presente")
+    @NotNull(groups = {ValidationGroup.Update.class}, message = "prod-no-id")
     private Integer id;
 
-    @NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "Id categoria non presente")
+    @NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "prod-no-cat")
     private Integer categoryId;
 
-    @NotBlank(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "Nome prodotto non presente")
+    @NotBlank(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "prod-no-name")
     private String name;
 
-    @NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "Brand non presente")
+    @NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "prod-no-brand")
     private Brand brand;
 
     private String description;
 
-    @NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "Prezzo non presente")
-    @DecimalMin(value = "0.00", groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "Il prezzo non può essere negativo")
+    @NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "prod-no-price")
+    @DecimalMin(value = "0.00", groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "prod-price-invalid")
     private BigDecimal price;
 
     private String imageUrl;
 
-    @NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "Stato prodotto non presente")
+    @NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "prod-no-active")
     private Boolean active;
 }

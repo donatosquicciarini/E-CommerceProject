@@ -8,7 +8,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "products_variants")
+@Table(name = "products_variants",
+       uniqueConstraints = @UniqueConstraint(columnNames = {"product_id", "size", "color"}))
 @Getter
 @Setter
 public class ProductsVariant {
@@ -17,9 +18,9 @@ public class ProductsVariant {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
-    private Products products;
+    private Products product;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "size", nullable = false)

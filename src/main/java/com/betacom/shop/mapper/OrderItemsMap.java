@@ -13,7 +13,7 @@ public class OrderItemsMap {
 				.orderId(oI.getOrder().getId())
 				.purchasePrice(oI.getPurchasePrice())
 				.quantity(oI.getQuantity())
-				.variant(ProductsVariantMapper.buildProductsVariantDTO(oI.getVariant()))
+				.variant(ProductsVariantMap.buildProductsVariantDTO(oI.getVariant()))
 				.build();
 	}
 	

@@ -11,7 +11,7 @@ public class CartsMap {
 	
 	public static CartsDTO buildCartsDTO(Carts c) {
 
-		List<CartItemsDTO> items = CartItemsMap.buildCartItemsDTOs(c.getItems());
+		List<CartItemsDTO> items = CartItemsMap.buildCartItemsDTO(c.getItems());
 
 		BigDecimal total = items.stream()
 				.map(i -> i.getSubtotal())

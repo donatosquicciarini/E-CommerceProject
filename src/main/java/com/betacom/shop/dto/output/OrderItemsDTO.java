@@ -1,5 +1,7 @@
 package com.betacom.shop.dto.output;
 
+import java.math.BigDecimal;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -18,5 +20,5 @@ public class OrderItemsDTO {
 	private Integer orderId;
 	private ProductsVariantDTO variant;
 	private Integer quantity;
-	private Long purchasePrice;
+	private BigDecimal purchasePrice;
 }

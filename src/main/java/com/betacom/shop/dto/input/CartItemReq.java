@@ -1,35 +1,30 @@
 package com.betacom.shop.dto.input;
 
-
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 
 @Getter
 @Setter
-
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class CartItemReq {
 
-	@Min(value = 1, groups = {ValidationGroup.Update.class, ValidationGroup.Create.class})
-	@NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}) 
-	private Integer quantity;
-	
-	@NotNull(groups = {ValidationGroup.Create.class}) 
+	@NotNull(groups = {ValidationGroup.Update.class}, message = "cart-no-id")
+	private Integer id;
+
+	@NotNull(groups = {ValidationGroup.Create.class}, message = "cart-no-user")
 	private Integer userId;
 
-	
-	@NotNull(groups = {ValidationGroup.Create.class}) 
+	@NotNull(groups = {ValidationGroup.Create.class}, message = "cart-no-var")
 	private Integer variantId;
-	
-	
-	@NotNull(groups = {ValidationGroup.Update.class}) 
-	private Integer id;
-	
-	
+
+	@NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "cart-no-quantity")
+	@Min(value = 1, groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "cart-quantity-invalid")
+	private Integer quantity;
 }
-	
-	
-
-

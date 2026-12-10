@@ -1,12 +1,16 @@
 package com.betacom.shop.models;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.betacom.shop.enums.OrderStatus;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
@@ -29,24 +33,24 @@ public class Orders {
 	@GeneratedValue (strategy = GenerationType.IDENTITY)
 	private Integer id;
 	
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name="user_id", nullable=false)
 	private Users user;
 	
-	@Column (name="order_date")
+	@Column (name="order_date", nullable=false)
 	private LocalDateTime orderDate;
 	
 	@Enumerated(EnumType.STRING)
-	@Column
+	@Column (nullable=false)
 	private OrderStatus status;
 	
-	@Column (nullable=false)
-	private Long total;
-	
+	@Column (nullable=false, precision = 10, scale = 2)
+	private BigDecimal total;
+
 	@Column (name="shipping_address", nullable=false)
 	private String shippingAddress;
-	
-	@OneToMany(mappedBy="order")
-	private List<OrderItems> items;
+
+	@OneToMany(mappedBy="order", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<OrderItems> items = new ArrayList<>();
 	
 }
