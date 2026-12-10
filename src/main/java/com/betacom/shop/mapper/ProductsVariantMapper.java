@@ -6,8 +6,6 @@ import com.betacom.shop.dto.input.ProductsVariantReq;
 import com.betacom.shop.dto.output.ProductsVariantDTO;
 import com.betacom.shop.models.Products;
 import com.betacom.shop.models.ProductsVariant;
-import com.betacom.shop.enums.Color;
-import com.betacom.shop.enums.Size;
 
 public class ProductsVariantMapper {
 

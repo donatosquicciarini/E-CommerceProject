@@ -1,7 +1,5 @@
 package com.betacom.shop.dto.output;
 
-import com.betacom.shop.dto.output.ProductsVariantDTO;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
