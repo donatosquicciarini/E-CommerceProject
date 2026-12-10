@@ -39,8 +39,8 @@ public class ProductsVariantImpl implements IProductsVariantServices {
     }
 
     @Override
-    public ProductsVariantDTO update(Integer id, ProductsVariantReq req) {
-        ProductsVariant variant = variantRepository.findById(id)
+    public ProductsVariantDTO update(ProductsVariantReq req) {
+        ProductsVariant variant = variantRepository.findById(req.getId())
                 .orElseThrow(() -> new ShopException("var-ntfnd"));
         ProductsVariantMap.updateProductsVariant(req, variant);
         ProductsVariant saved = variantRepository.save(variant);
@@ -91,12 +91,6 @@ public class ProductsVariantImpl implements IProductsVariantServices {
                 .stream()
                 .map(ProductsVariantMap::buildProductsVariantDTO)
                 .collect(Collectors.toList());
-    }
-
-    @Override
-    public Optional<ProductsVariantDTO> findBySku(String sku) {
-        return variantRepository.findBySku(sku)
-                .map(ProductsVariantMap::buildProductsVariantDTO);
     }
 
     @Override
