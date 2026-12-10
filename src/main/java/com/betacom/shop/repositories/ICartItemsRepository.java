@@ -11,4 +11,5 @@ public interface ICartItemsRepository extends JpaRepository<CartItems, Integer>{
 	
 	Optional<CartItems> findByCartIdAndVariantId(Integer cartId, Integer variantId);
 
+	boolean existsByVariantId(Integer variantId);
 }

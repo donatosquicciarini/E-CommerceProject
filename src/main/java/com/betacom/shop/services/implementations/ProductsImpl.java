@@ -10,11 +10,14 @@ import org.springframework.stereotype.Service;
 import com.betacom.shop.dto.input.ProductsReq;
 import com.betacom.shop.dto.output.ProductsDTO;
 import com.betacom.shop.enums.Brand;
+import com.betacom.shop.exceptions.ShopException;
 import com.betacom.shop.mapper.ProductsMap;
 import com.betacom.shop.models.Categories;
 import com.betacom.shop.models.Products;
 import com.betacom.shop.repositories.ICategoriesRepository;
 import com.betacom.shop.repositories.IProductsRepository;
+import com.betacom.shop.repositories.IProductsVariantRepository;
+import com.betacom.shop.repositories.IReviewsRepository;
 import com.betacom.shop.services.interfaces.IProductsServices;
 
 @Service
@@ -26,11 +29,17 @@ public class ProductsImpl implements IProductsServices{
 	    @Autowired
 	    private ICategoriesRepository categoriesRepository;
 
+	    @Autowired
+	    private IProductsVariantRepository variantRepository;
+
+	    @Autowired
+	    private IReviewsRepository reviewsRepository;
+
 	    @Override
 	    public ProductsDTO create(ProductsReq req) {
 
 	        Categories category = categoriesRepository.findById(req.getCategoryId())
-	                .orElseThrow(() -> new RuntimeException("Categoria non trovata"));
+	                .orElseThrow(() -> new ShopException("cat-ntfnd"));
 
 	        Products products = ProductsMap.buildProducts(req, category);
 
@@ -43,10 +52,10 @@ public class ProductsImpl implements IProductsServices{
 	    public ProductsDTO update(Integer id, ProductsReq req) {
 
 	        Products products = productsRepository.findById(id)
-	                .orElseThrow(() -> new RuntimeException("Prodotto non trovato"));
+	                .orElseThrow(() -> new ShopException("prod-ntfnd"));
 
 	        Categories category = categoriesRepository.findById(req.getCategoryId())
-	                .orElseThrow(() -> new RuntimeException("Categoria non trovata"));
+	                .orElseThrow(() -> new ShopException("cat-ntfnd"));
 
 	        ProductsMap.updateProducts(req, products, category);
 
@@ -111,7 +120,13 @@ public class ProductsImpl implements IProductsServices{
 	    public ProductsDTO delete(Integer id) {
 
 	        Products products = productsRepository.findById(id)
-	                .orElseThrow(() -> new RuntimeException("Prodotto non trovato"));
+	                .orElseThrow(() -> new ShopException("prod-ntfnd"));
+
+	        // un prodotto con varianti o recensioni non si può cancellare: va disattivato
+	        if (variantRepository.existsByProductId(id))
+	            throw new ShopException("prod-has-var");
+	        if (reviewsRepository.existsByProductId(id))
+	            throw new ShopException("prod-has-rev");
 
 	        productsRepository.delete(products);
 

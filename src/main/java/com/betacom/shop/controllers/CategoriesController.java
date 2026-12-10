@@ -86,6 +86,6 @@ public class CategoriesController {
 
         return ResponseEntity.ok(categoriesS.findById(id)
                 .orElseThrow(() ->
-                        new ShopException("Categoria non trovata")));
+                        new ShopException("cat-ntfnd")));
     }
 }

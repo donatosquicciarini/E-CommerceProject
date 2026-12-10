@@ -20,4 +20,6 @@ public interface IReviewsRepository extends JpaRepository<Reviews, Integer> {
 
 	@Query("select avg(r.rating) from Reviews r where r.product.id = :productId")
 	Double averageRatingByProductId(@Param("productId") Integer productId);
+
+	boolean existsByProductId(Integer productId);
 }

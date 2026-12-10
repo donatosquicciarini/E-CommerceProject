@@ -121,12 +121,14 @@ public class OrdersImpl implements IOrdersServices {
 		};
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public List<OrdersDTO> list() throws Exception {
 		List<Orders> lO = ordersR.findAll();
 		return OrdersMap.buildOrdersDTO(lO);
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public List<OrdersDTO> listByStatus(OrderStatus status) throws Exception {
 		log.debug("listByStatus {}", status);
@@ -135,6 +137,7 @@ public class OrdersImpl implements IOrdersServices {
 		return OrdersMap.buildOrdersDTO(lO);
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public List<OrdersDTO> listByUser(Integer userId) throws Exception {
 		log.debug("listByUser {}", userId);

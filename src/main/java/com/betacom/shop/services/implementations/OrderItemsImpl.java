@@ -18,7 +18,7 @@ import com.betacom.shop.repositories.IOrdersRepository;
 import com.betacom.shop.repositories.IProductsVariantRepository;
 import com.betacom.shop.services.interfaces.IOrderItemsServices;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -79,12 +79,14 @@ public class OrderItemsImpl implements IOrderItemsServices {
     }
 
 
+	@Transactional(readOnly = true)
 	@Override
 	public List<OrderItemsDTO> list() throws Exception {
 		List<OrderItems> lI = orderItemsR.findAll();
 		return OrderItemsMap.buildOrderItemsDTO(lI);
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public List<OrderItemsDTO> listByOrder(Integer orderId) throws Exception {
 		log.debug("listByOrder {}", orderId);
@@ -93,6 +95,7 @@ public class OrderItemsImpl implements IOrderItemsServices {
 		return OrderItemsMap.buildOrderItemsDTO(lI);
 	}
 
+	@Transactional(readOnly = true)
 	@Override
 	public List<OrderItemsDTO> listByVariant(Integer variantId) throws Exception {
 		log.debug("listByVariant {}", variantId);

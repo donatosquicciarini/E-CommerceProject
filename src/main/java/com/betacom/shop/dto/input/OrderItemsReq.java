@@ -14,7 +14,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class OrderItemsReq {
-	@NotNull(groups = {ValidationGroup.Update.class} , message = "ordit-no-id" )
+	// le righe si creano solo insieme all'ordine: nessun vincolo per il gruppo Update
 	private Integer id;
 
 	@NotNull(groups = ValidationGroup.Create.class,message = "ordit-no-var")
@@ -23,7 +23,7 @@ public class OrderItemsReq {
 	// impostato da OrdersImpl.create dopo il salvataggio dell'ordine: il client non lo manda
 	private Integer orderId;
 	
-	@Positive(groups = {ValidationGroup.Create.class, ValidationGroup.Update.class} ,message = "ordit-quantity-invalid")
+	@Positive(groups = ValidationGroup.Create.class, message = "ordit-quantity-invalid")
 	@NotNull(groups = ValidationGroup.Create.class , message = "ordit-quantity-invalid")	
 	private Integer quantity;
 	

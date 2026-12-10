@@ -9,9 +9,11 @@ import org.springframework.stereotype.Service;
 
 import com.betacom.shop.dto.input.CategoriesReq;
 import com.betacom.shop.dto.output.CategoriesDTO;
+import com.betacom.shop.exceptions.ShopException;
 import com.betacom.shop.mapper.CategoriesMap;
 import com.betacom.shop.models.Categories;
 import com.betacom.shop.repositories.ICategoriesRepository;
+import com.betacom.shop.repositories.IProductsRepository;
 import com.betacom.shop.services.interfaces.ICategoriesServices;
 
 @Service
@@ -20,8 +22,14 @@ public class CategoriesImpl implements ICategoriesServices {
     @Autowired
     private ICategoriesRepository categoriesRepository;
 
+    @Autowired
+    private IProductsRepository productsRepository;
+
     @Override
     public CategoriesDTO create(CategoriesReq req) {
+
+        if (categoriesRepository.existsByName(req.getName()))
+            throw new ShopException("cat-fnd");
 
         Categories categories = CategoriesMap.buildCategories(req);
 
@@ -34,7 +42,10 @@ public class CategoriesImpl implements ICategoriesServices {
     public CategoriesDTO update(Integer id, CategoriesReq req) {
 
         Categories categories = categoriesRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Categoria non trovata"));
+                .orElseThrow(() -> new ShopException("cat-ntfnd"));
+
+        if (categoriesRepository.existsByNameAndIdNot(req.getName(), id))
+            throw new ShopException("cat-fnd");
 
         CategoriesMap.updateCategories(req, categories);
 
@@ -63,7 +74,10 @@ public class CategoriesImpl implements ICategoriesServices {
     public CategoriesDTO delete(Integer id) {
 
         Categories categories = categoriesRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Categoria non trovata"));
+                .orElseThrow(() -> new ShopException("cat-ntfnd"));
+
+        if (productsRepository.existsByCategoryId(id))
+            throw new ShopException("cat-has-prod");
 
         categoriesRepository.delete(categories);
 

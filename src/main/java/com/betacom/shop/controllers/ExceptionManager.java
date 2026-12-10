@@ -10,7 +10,9 @@ import com.betacom.shop.dto.output.ResponseDTO;
 import com.betacom.shop.services.interfaces.IMessaggiService;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @RequiredArgsConstructor
 @RestControllerAdvice
 public class ExceptionManager {
@@ -19,6 +21,13 @@ public class ExceptionManager {
 
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ResponseDTO> handlerException(Exception e) {
+		// eccezione senza messaggio (es. NullPointerException): errore inatteso, va loggato
+		if (e.getMessage() == null) {
+			log.error("Errore inatteso", e);
+			return ResponseEntity.badRequest().body(ResponseDTO.builder()
+					.msg(msgS.get("generic-error"))
+					.build());
+		}
 		return ResponseEntity.badRequest().body(ResponseDTO.builder()
 				.msg(msgS.get(e.getMessage()))
 				.build());

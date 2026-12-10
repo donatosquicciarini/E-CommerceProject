@@ -16,6 +16,6 @@ public interface IOrderItemsRepository extends JpaRepository<OrderItems, Integer
 	
 	
 	List<OrderItems> findByVariantId(Integer variantId);
-	
-	
+
+	boolean existsByVariantId(Integer variantId);
 }

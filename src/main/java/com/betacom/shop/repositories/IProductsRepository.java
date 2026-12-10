@@ -16,4 +16,6 @@ public interface IProductsRepository extends JpaRepository<Products, Integer> {
     List<Products> findByNameContainingIgnoreCase(String name);
 
     List<Products> findByActive(Boolean active);
+
+    boolean existsByCategoryId(Integer categoryId);
 }

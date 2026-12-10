@@ -48,9 +48,10 @@ public class ProductsMap {
         products.setCategory(category);
         products.setName(req.getName());
         products.setBrand(req.getBrand());
-        products.setDescription(req.getDescription());
+        // campi facoltativi: cambiano solo se il client li manda
+        if (req.getDescription() != null) products.setDescription(req.getDescription());
         products.setPrice(req.getPrice());
-        products.setImageUrl(req.getImageUrl());
+        if (req.getImageUrl() != null) products.setImageUrl(req.getImageUrl());
         products.setActive(req.getActive());
     }
 }

@@ -15,6 +15,8 @@ import com.betacom.shop.exceptions.ShopException;
 import com.betacom.shop.mapper.ProductsVariantMap;
 import com.betacom.shop.models.Products;
 import com.betacom.shop.models.ProductsVariant;
+import com.betacom.shop.repositories.ICartItemsRepository;
+import com.betacom.shop.repositories.IOrderItemsRepository;
 import com.betacom.shop.repositories.IProductsVariantRepository;
 import com.betacom.shop.repositories.IProductsRepository;
 import com.betacom.shop.services.interfaces.IProductsVariantServices;
@@ -28,10 +30,20 @@ public class ProductsVariantImpl implements IProductsVariantServices {
     @Autowired
     private IProductsRepository productsRepository;
 
+    @Autowired
+    private IOrderItemsRepository orderItemsRepository;
+
+    @Autowired
+    private ICartItemsRepository cartItemsRepository;
+
     @Override
     public ProductsVariantDTO create(ProductsVariantReq req) {
         Products products = productsRepository.findById(req.getProductId())
                 .orElseThrow(() -> new ShopException("prod-ntfnd"));
+
+        // stessa taglia e colore già presenti per questo prodotto
+        if (variantRepository.existsByProductIdAndSizeAndColor(products.getId(), req.getSize(), req.getColor()))
+            throw new ShopException("var-fnd");
 
         ProductsVariant variant = ProductsVariantMap.buildProductsVariant(req, products);
         ProductsVariant saved = variantRepository.save(variant);
@@ -42,6 +54,11 @@ public class ProductsVariantImpl implements IProductsVariantServices {
     public ProductsVariantDTO update(ProductsVariantReq req) {
         ProductsVariant variant = variantRepository.findById(req.getId())
                 .orElseThrow(() -> new ShopException("var-ntfnd"));
+
+        if (variantRepository.existsByProductIdAndSizeAndColorAndIdNot(
+                variant.getProduct().getId(), req.getSize(), req.getColor(), variant.getId()))
+            throw new ShopException("var-fnd");
+
         ProductsVariantMap.updateProductsVariant(req, variant);
         ProductsVariant saved = variantRepository.save(variant);
         return ProductsVariantMap.buildProductsVariantDTO(saved);
@@ -97,6 +114,11 @@ public class ProductsVariantImpl implements IProductsVariantServices {
     public ProductsVariantDTO delete(Integer id) {
         ProductsVariant variant = variantRepository.findById(id)
                 .orElseThrow(() -> new ShopException("var-ntfnd"));
+
+        // una variante già ordinata o presente in un carrello non si può cancellare: va disattivata
+        if (orderItemsRepository.existsByVariantId(id) || cartItemsRepository.existsByVariantId(id))
+            throw new ShopException("var-in-use");
+
         variantRepository.delete(variant);
         return ProductsVariantMap.buildProductsVariantDTO(variant);
     }

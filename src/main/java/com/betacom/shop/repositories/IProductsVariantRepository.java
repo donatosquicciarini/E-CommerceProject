@@ -22,4 +22,8 @@ public interface IProductsVariantRepository extends JpaRepository<ProductsVarian
     List<ProductsVariant> findByColor(Color color);
 
     List<ProductsVariant> findByActive(Boolean active);
+
+    boolean existsByProductIdAndSizeAndColorAndIdNot(Integer productId, Size size, Color color, Integer id);
+
+    boolean existsByProductId(Integer productId);
 }

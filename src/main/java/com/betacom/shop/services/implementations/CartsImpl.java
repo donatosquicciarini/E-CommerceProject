@@ -70,7 +70,17 @@ public class CartsImpl implements ICartsServices {
 		ProductsVariant variante = pdR.findById(req.getVariantId())
 				.orElseThrow(() -> new ShopException("var-ntfnd"));
 
+		// variante e prodotto devono essere acquistabili
+		if (!Boolean.TRUE.equals(variante.getActive()))
+			throw new ShopException("var-ntact");
+		if (!Boolean.TRUE.equals(variante.getProduct().getActive()))
+			throw new ShopException("prod-ntact");
+
 		Optional<CartItems> esistente = itR.findByCartIdAndVariantId(cart.getId(), variante.getId());
+
+		// la quantità totale della riga non può superare lo stock
+		int giaNelCarrello = esistente.map(CartItems::getQuantity).orElse(0);
+		checkStock(variante, giaNelCarrello + req.getQuantity());
 
 		if (esistente.isPresent()) {
 			CartItems riga = esistente.get();
@@ -94,9 +104,13 @@ public class CartsImpl implements ICartsServices {
 		log.debug("Modifica elemento {}", req);
 		CartItems riga= itR.findById(req.getId())
 				.orElseThrow(()-> new ShopException("cart-item-ntfnd"));
-				
+
+		checkStock(riga.getVariant(), req.getQuantity());
+
 		riga.setQuantity(req.getQuantity());
 		itR.save(riga);
+
+		riga.getCart().setUpdatedAt(LocalDateTime.now());
 	}
 
 	@Transactional
@@ -106,8 +120,16 @@ public class CartsImpl implements ICartsServices {
 		
 		CartItems riga = itR.findById(id)
 				.orElseThrow(() -> new ShopException("cart-item-ntfnd"));
-		
+
+		Carts cart = riga.getCart();
+		cart.getItems().remove(riga);   // orphanRemoval: tiene allineata la lista del carrello
 		itR.delete(riga);
+		cart.setUpdatedAt(LocalDateTime.now());
+	}
+
+	private void checkStock(ProductsVariant variante, int quantita) {
+		if (quantita > variante.getStockQuantity())
+			throw new ShopException("stock-insuff");
 	}
 
 }
