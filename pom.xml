@@ -96,6 +96,11 @@
   		   <artifactId>junit-platform-suite</artifactId>
 	       <scope>test</scope>
 		</dependency>
+		<!--BCrypt per le password-->
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-crypto</artifactId>
+		</dependency>
 	</dependencies>
 
 	<build>

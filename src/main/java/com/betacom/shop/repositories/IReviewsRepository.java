@@ -16,6 +16,8 @@ public interface IReviewsRepository extends JpaRepository<Reviews, Integer> {
 
 	boolean existsByUserIdAndProductId(Integer userId, Integer productId);
 
+	void deleteByUserId(Integer userId);
+
 	@Query("select avg(r.rating) from Reviews r where r.product.id = :productId")
 	Double averageRatingByProductId(@Param("productId") Integer productId);
 }

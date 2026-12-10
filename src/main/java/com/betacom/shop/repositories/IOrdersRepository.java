@@ -9,4 +9,6 @@ import com.betacom.shop.models.Orders;
 public interface IOrdersRepository extends JpaRepository<Orders, Integer> {
 
 	List<Orders> findByUserId(Integer userId);
+
+	boolean existsByUserId(Integer userId);
 }

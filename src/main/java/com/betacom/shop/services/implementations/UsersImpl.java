@@ -1,0 +1,134 @@
+package com.betacom.shop.services.implementations;
+
+import java.util.List;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.betacom.shop.dto.input.LoginReq;
+import com.betacom.shop.dto.input.UsersReq;
+import com.betacom.shop.dto.output.LoginDTO;
+import com.betacom.shop.dto.output.UsersDTO;
+import com.betacom.shop.exceptions.ShopException;
+import com.betacom.shop.mapper.UsersMap;
+import com.betacom.shop.models.Users;
+import com.betacom.shop.repositories.ICartsRepository;
+import com.betacom.shop.repositories.IOrdersRepository;
+import com.betacom.shop.repositories.IReviewsRepository;
+import com.betacom.shop.repositories.IUsersRepository;
+import com.betacom.shop.services.interfaces.IUsersServices;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@RequiredArgsConstructor
+@Service
+public class UsersImpl implements IUsersServices {
+
+	private final IUsersRepository usersR;
+	private final IOrdersRepository ordersR;
+	private final IReviewsRepository reviewsR;
+	private final ICartsRepository cartsR;
+	private final PasswordEncoder passwordEncoder;
+
+	@Transactional
+	@Override
+	public void create(UsersReq req) throws Exception {
+		log.debug("create {}", req.getUsername());
+
+		if (usersR.existsByUsername(req.getUsername()))
+			throw new ShopException("user-username-fnd");
+		if (usersR.existsByEmail(req.getEmail()))
+			throw new ShopException("user-email-fnd");
+
+		Users user = new Users();
+		user.setUsername(req.getUsername());
+		user.setFirstName(req.getFirstName());
+		user.setLastName(req.getLastName());
+		user.setEmail(req.getEmail());
+		user.setPassword(passwordEncoder.encode(req.getPassword()));
+		user.setRole(req.getRole());
+
+		usersR.save(user);
+	}
+
+	@Transactional
+	@Override
+	public void update(UsersReq req) throws Exception {
+		log.debug("update {}", req.getId());
+
+		Users user = usersR.findById(req.getId())
+				.orElseThrow(() -> new ShopException("user-ntfnd"));
+
+		if (!user.getUsername().equals(req.getUsername()) && usersR.existsByUsername(req.getUsername()))
+			throw new ShopException("user-username-fnd");
+		if (!user.getEmail().equals(req.getEmail()) && usersR.existsByEmail(req.getEmail()))
+			throw new ShopException("user-email-fnd");
+
+		user.setUsername(req.getUsername());
+		user.setFirstName(req.getFirstName());
+		user.setLastName(req.getLastName());
+		user.setEmail(req.getEmail());
+
+		if (req.getPassword() != null && !req.getPassword().isBlank())
+			user.setPassword(passwordEncoder.encode(req.getPassword()));
+
+		if (req.getRole() != null)
+			user.setRole(req.getRole());
+
+		usersR.save(user);
+	}
+
+	@Transactional
+	@Override
+	public void delete(Integer id) throws Exception {
+		log.debug("delete {}", id);
+
+		Users user = usersR.findById(id)
+				.orElseThrow(() -> new ShopException("user-ntfnd"));
+
+		if (ordersR.existsByUserId(id))
+			throw new ShopException("user-has-orders");
+
+		reviewsR.deleteByUserId(id);
+		cartsR.findByUserId(id).ifPresent(cartsR::delete);
+
+		usersR.delete(user);
+	}
+
+	@Transactional(readOnly = true)
+	@Override
+	public List<UsersDTO> list() {
+		log.debug("list");
+		return UsersMap.buildUsersDTO(usersR.findAll());
+	}
+
+	@Transactional(readOnly = true)
+	@Override
+	public UsersDTO getById(Integer id) throws Exception {
+		log.debug("getById {}", id);
+		Users user = usersR.findById(id)
+				.orElseThrow(() -> new ShopException("user-ntfnd"));
+		return UsersMap.buildUsersDTO(user);
+	}
+
+	@Transactional(readOnly = true)
+	@Override
+	public LoginDTO login(LoginReq req) throws Exception {
+		log.debug("login {}", req.getUsername());
+
+		Users user = usersR.findByUsername(req.getUsername())
+				.orElseThrow(() -> new ShopException("login-invalid"));
+
+		if (!passwordEncoder.matches(req.getPassword(), user.getPassword()))
+			throw new ShopException("login-invalid");
+
+		return LoginDTO.builder()
+				.id(user.getId())
+				.username(user.getUsername())
+				.role(user.getRole())
+				.build();
+	}
+}
