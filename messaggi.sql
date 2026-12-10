@@ -56,11 +56,10 @@ INSERT INTO messaggio_sistema (lang, code, messaggio) VALUES
     ('IT', 'user-username-fnd', 'Username già in uso'),
     ('IT', 'user-username-too-long', 'Username troppo lungo (max 100 caratteri)'),
     ('IT', 'var-no-color', 'Colore della variante obbligatorio'),
-    ('IT', 'var-no-price', 'Prezzo della variante obbligatorio'),
+    ('IT', 'var-no-id', 'Id della variante obbligatorio'),
     ('IT', 'var-no-prod', 'Prodotto della variante obbligatorio'),
     ('IT', 'var-no-size', 'Taglia della variante obbligatoria'),
     ('IT', 'var-no-stock', 'Disponibilità della variante obbligatoria'),
     ('IT', 'var-ntfnd', 'Variante non trovata'),
-    ('IT', 'var-price-invalid', 'Il prezzo della variante non può essere negativo'),
     ('IT', 'var-stock-invalid', 'La disponibilità non può essere negativa')
 ON CONFLICT (lang, code) DO UPDATE SET messaggio = EXCLUDED.messaggio;

@@ -64,8 +64,8 @@ public class ReviewsTestData {
 		cat.setName("Categoria test recensioni");
 		categoriesR.save(cat);
 
-		ProductsVariant varA = variant(product(PRODOTTO_A, cat), "SKU-REV-A");
-		ProductsVariant varB = variant(product(PRODOTTO_B, cat), "SKU-REV-B");
+		ProductsVariant varA = variant(product(PRODOTTO_A, cat));
+		ProductsVariant varB = variant(product(PRODOTTO_B, cat));
 
 		order(compratore, varA, OrderStatus.DELIVERED);
 		order(compratore, varB, OrderStatus.SHIPPED);
@@ -100,14 +100,12 @@ public class ReviewsTestData {
 		return productsR.save(p);
 	}
 
-	private ProductsVariant variant(Products p, String sku) {
+	private ProductsVariant variant(Products p) {
 		ProductsVariant v = new ProductsVariant();
 		v.setProduct(p);
 		v.setSize(Size.M);
 		v.setColor(Color.NERO);
-		v.setPrice(new BigDecimal("50.00"));
-		v.setStock(10);
-		v.setSku(sku);
+		v.setStockQuantity(10);
 		v.setActive(true);
 		return variantR.save(v);
 	}

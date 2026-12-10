@@ -13,8 +13,6 @@ public interface IProductsVariantRepository extends JpaRepository<ProductsVarian
 
     List<ProductsVariant> findByProductId(Integer productId);
 
-    Optional<ProductsVariant> findBySku(String sku);
-
     Optional<ProductsVariant> findByProductIdAndSizeAndColor(Integer productId, Size size, Color color);
 
     boolean existsByProductIdAndSizeAndColor(Integer productId, Size size, Color color);

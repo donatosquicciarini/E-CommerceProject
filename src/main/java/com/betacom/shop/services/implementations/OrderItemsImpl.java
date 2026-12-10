@@ -52,7 +52,7 @@ public class OrderItemsImpl implements IOrderItemsServices {
             throw new ShopException("var-ntact");
         }
 
-        if (variant.getStock() < req.getQuantity()) {
+        if (variant.getStockQuantity() < req.getQuantity()) {
             throw new ShopException("stock-insuff");
         }
 
@@ -60,14 +60,16 @@ public class OrderItemsImpl implements IOrderItemsServices {
         item.setOrder(order);
         item.setVariant(variant);
         item.setQuantity(req.getQuantity());
-        item.setPurchasePrice(variant.getPrice());
+        // il prezzo è sul prodotto (le varianti non hanno un prezzo proprio)
+        BigDecimal price = variant.getProduct().getPrice();
+        item.setPurchasePrice(price);
 
         orderItemsR.save(item);
 
-        variant.setStock(variant.getStock() - req.getQuantity());
+        variant.setStockQuantity(variant.getStockQuantity() - req.getQuantity());
         variantsR.save(variant);
 
-        return variant.getPrice()
+        return price
             .multiply(BigDecimal.valueOf(req.getQuantity()));
     }
 

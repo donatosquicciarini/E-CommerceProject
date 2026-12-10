@@ -17,9 +17,9 @@ public class CartItemsMap {
 				.color(c.getVariant().getColor())
 				.name(c.getVariant().getProduct().getName())
 				.imageUrl(c.getVariant().getProduct().getImageUrl())
-				.price(c.getVariant().getPrice())
+				.price(c.getVariant().getProduct().getPrice())
 				// prezzo variante × quantità
-				.subtotal(c.getVariant().getPrice().multiply(BigDecimal.valueOf(c.getQuantity())))
+				.subtotal(c.getVariant().getProduct().getPrice().multiply(BigDecimal.valueOf(c.getQuantity())))
 				.build();
 	}
 
