@@ -1,0 +1,113 @@
+package com.betacom.shop.services.implementations;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+
+import com.betacom.shop.dto.input.CartItemReq;
+import com.betacom.shop.dto.output.CartsDTO;
+import com.betacom.shop.exceptions.ShopException;
+import com.betacom.shop.mapper.CartsMap;
+import com.betacom.shop.models.CartItems;
+import com.betacom.shop.models.Carts;
+import com.betacom.shop.models.ProductsVariant;
+import com.betacom.shop.models.Users;
+import com.betacom.shop.repositories.ICartItemsRepository;
+import com.betacom.shop.repositories.ICartsRepository;
+import com.betacom.shop.repositories.IProductsVariantRepository;
+import com.betacom.shop.repositories.IUsersRepository;
+import com.betacom.shop.services.interfaces.ICartsServices;
+
+import org.springframework.transaction.annotation.Transactional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Service
+@Slf4j
+@RequiredArgsConstructor
+public class CartsImpl implements ICartsServices {
+
+	private final ICartsRepository caR;
+	private final ICartItemsRepository itR;
+	private final IUsersRepository usR;
+	private final IProductsVariantRepository pdR;
+
+	// trova il carrello dell'utente; se non esiste lo crea
+	private Carts findOrCreateCart(Integer userId) {
+
+		Optional<Carts> trovato = caR.findByUserId(userId);
+		if (trovato.isPresent()) {
+			return trovato.get();
+		}
+
+		Users user = usR.findById(userId)
+				.orElseThrow(() -> new ShopException("user-ntfnd"));
+
+		Carts nuovo = new Carts();
+		nuovo.setUser(user);
+		nuovo.setUpdatedAt(LocalDateTime.now());
+
+		return caR.save(nuovo);
+	}
+
+	@Transactional
+	@Override
+	public CartsDTO getCart(Integer userId) throws Exception {
+		log.debug("Carrello per utente {}", userId);
+
+		Carts cart = findOrCreateCart(userId);
+		return CartsMap.buildCartsDTO(cart);
+	}
+
+	@Transactional
+	@Override
+	public void addItem(CartItemReq req) throws Exception {
+		log.debug("Aggiunta elemento {}", req);
+
+		Carts cart = findOrCreateCart(req.getUserId());
+
+		ProductsVariant variante = pdR.findById(req.getVariantId())
+				.orElseThrow(() -> new ShopException("var-ntfnd"));
+
+		Optional<CartItems> esistente = itR.findByCartIdAndVariantId(cart.getId(), variante.getId());
+
+		if (esistente.isPresent()) {
+			CartItems riga = esistente.get();
+			riga.setQuantity(riga.getQuantity() + req.getQuantity());
+			itR.save(riga);
+		} else {
+			CartItems riga = new CartItems();
+			riga.setCart(cart);
+			riga.setVariant(variante);
+			riga.setQuantity(req.getQuantity());
+			itR.save(riga);
+		}
+
+		cart.setUpdatedAt(LocalDateTime.now());
+		caR.save(cart);
+	}
+
+	@Transactional
+	@Override
+	public void updateItem(CartItemReq req) throws Exception {
+		log.debug("Modifica elemento {}", req);
+		CartItems riga= itR.findById(req.getId())
+				.orElseThrow(()-> new ShopException("cart-item-ntfnd"));
+				
+		riga.setQuantity(req.getQuantity());
+		itR.save(riga);
+	}
+
+	@Transactional
+	@Override
+	public void deleteItem(Integer id) throws Exception {
+		log.debug("Eliminazione elemento {}", id);
+		
+		CartItems riga = itR.findById(id)
+				.orElseThrow(() -> new ShopException("cart-item-ntfnd"));
+		
+		itR.delete(riga);
+	}
+
+}
