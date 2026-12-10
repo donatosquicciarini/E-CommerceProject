@@ -2,7 +2,10 @@ package com.betacom.shop.dto.input;
 
 
 
+import java.util.List;
+
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -25,5 +28,6 @@ public class OrdersReq {
 	@NotBlank(groups = ValidationGroup.Create.class , message = "ord-no-add")	
 	private String shippingAddress;
 	
-	
+	@NotEmpty(groups = ValidationGroup.Create.class, message = "ord-no-items")
+	private List<OrderItemsReq> items;
 }
