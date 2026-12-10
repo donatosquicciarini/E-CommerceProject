@@ -37,6 +37,11 @@ public class OrderItemsImpl implements IOrderItemsServices {
 
         log.debug("Create OrderItem {}", req);
 
+        // protezione anche se il metodo viene chiamato senza passare dalla validazione del controller
+        if (req.getQuantity() == null || req.getQuantity() <= 0) {
+            throw new ShopException("ordit-quantity-invalid");
+        }
+
         Orders order = ordersR.findById(req.getOrderId())
             .orElseThrow(() -> new ShopException("ord-ntfnd"));
 

@@ -4,8 +4,7 @@ package com.betacom.shop.dto.input;
 
 import java.util.List;
 
-import com.betacom.shop.enums.OrderStatus;
-
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -30,6 +29,8 @@ public class OrdersReq {
 	@NotBlank(groups = ValidationGroup.Create.class , message = "ord-no-add")	
 	private String shippingAddress;
 	
+	// @Valid: valida anche ogni OrderItemsReq della lista (quantity, variantId)
+	@Valid
 	@NotEmpty(groups = ValidationGroup.Create.class, message = "ord-no-items")
 	private List<OrderItemsReq> items;
 }

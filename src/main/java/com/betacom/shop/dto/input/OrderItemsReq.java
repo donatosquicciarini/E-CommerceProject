@@ -20,7 +20,7 @@ public class OrderItemsReq {
 	@NotNull(groups = ValidationGroup.Create.class,message = "ordit-no-var")
 	private Integer variantId;
 	
-	@NotNull(groups = ValidationGroup.Create.class,message = "ordit-no-ord")
+	// impostato da OrdersImpl.create dopo il salvataggio dell'ordine: il client non lo manda
 	private Integer orderId;
 	
 	@Positive(groups = {ValidationGroup.Create.class, ValidationGroup.Update.class} ,message = "ordit-quantity-invalid")
