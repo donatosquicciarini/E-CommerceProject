@@ -2,7 +2,9 @@ package com.betacom.shop.mapper;
 
 import java.util.List;
 
+import com.betacom.shop.dto.input.ProductsReq;
 import com.betacom.shop.dto.output.ProductsDTO;
+import com.betacom.shop.models.Categories;
 import com.betacom.shop.models.Products;
 
 public class ProductsMap {
@@ -22,7 +24,33 @@ public class ProductsMap {
 
     public static List<ProductsDTO> buildProductsDTO(List<Products> lP) {
         return lP.stream()
-                .map(p -> buildProductsDTO(p))
+                .map(ProductsMap::buildProductsDTO)
                 .toList();
+    }
+
+    public static Products buildProducts(ProductsReq req, Categories category) {
+
+        Products products = new Products();
+
+        products.setCategory(category);
+        products.setName(req.getName());
+        products.setBrand(req.getBrand());
+        products.setDescription(req.getDescription());
+        products.setPrice(req.getPrice());
+        products.setImageUrl(req.getImageUrl());
+        products.setActive(req.getActive());
+
+        return products;
+    }
+
+    public static void updateProducts(ProductsReq req, Products products, Categories category) {
+
+        products.setCategory(category);
+        products.setName(req.getName());
+        products.setBrand(req.getBrand());
+        products.setDescription(req.getDescription());
+        products.setPrice(req.getPrice());
+        products.setImageUrl(req.getImageUrl());
+        products.setActive(req.getActive());
     }
 }
