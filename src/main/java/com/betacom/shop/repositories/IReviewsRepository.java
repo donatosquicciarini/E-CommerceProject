@@ -4,6 +4,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.betacom.shop.models.Reviews;
 
-public interface IRewiewsRepository extends JpaRepository<Reviews, Integer>{
+public interface IReviewsRepository extends JpaRepository<Reviews, Integer>{
 
 }

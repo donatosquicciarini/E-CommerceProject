@@ -2,15 +2,19 @@ package com.betacom.shop.dto.input;
 
 
 
-import java.time.LocalDateTime;
-
-import com.betacom.shop.enums.OrderStatus;
-import com.betacom.shop.models.Users;
-
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PositiveOrZero;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class OrdersReq {
 	@NotNull(groups = {ValidationGroup.Update.class} , message = "ord-no-id" )
 	private Integer id;

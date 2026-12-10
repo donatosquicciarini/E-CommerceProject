@@ -20,4 +20,5 @@ public class ReviewsDTO {
     private LocalDateTime reviewDate;
     private Integer userId;
     private String username;
+    private Integer productId;
 }
