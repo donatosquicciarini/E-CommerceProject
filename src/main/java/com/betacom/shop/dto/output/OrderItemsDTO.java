@@ -1,9 +1,5 @@
 package com.betacom.shop.dto.output;
 
-import java.time.LocalDate;
-import java.util.List;
-
-import com.betacom.shop.models.Orders;
 import com.betacom.shop.models.ProductsVariant;
 
 import lombok.AllArgsConstructor;

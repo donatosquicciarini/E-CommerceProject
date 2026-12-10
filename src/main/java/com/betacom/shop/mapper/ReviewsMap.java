@@ -15,6 +15,7 @@ public class ReviewsMap {
 				.reviewDate(review.getReviewDate())
 				.userId(review.getUser().getId())
 				.username(review.getUser().getUsername())
+				.productId(review.getProduct().getId())
 				.build();
 	}
 
