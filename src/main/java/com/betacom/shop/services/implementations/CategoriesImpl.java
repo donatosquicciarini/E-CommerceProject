@@ -1,0 +1,72 @@
+package com.betacom.shop.services.implementations;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.betacom.shop.dto.input.CategoriesReq;
+import com.betacom.shop.dto.output.CategoriesDTO;
+import com.betacom.shop.mapper.CategoriesMap;
+import com.betacom.shop.models.Categories;
+import com.betacom.shop.repositories.ICategoriesRepository;
+import com.betacom.shop.services.interfaces.ICategoriesServices;
+
+@Service
+public class CategoriesImpl implements ICategoriesServices {
+
+    @Autowired
+    private ICategoriesRepository categoriesRepository;
+
+    @Override
+    public CategoriesDTO create(CategoriesReq req) {
+
+        Categories categories = CategoriesMap.buildCategories(req);
+
+        Categories saved = categoriesRepository.save(categories);
+
+        return CategoriesMap.buildCategoriesDTO(saved);
+    }
+
+    @Override
+    public CategoriesDTO update(Integer id, CategoriesReq req) {
+
+        Categories categories = categoriesRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Categoria non trovata"));
+
+        CategoriesMap.updateCategories(req, categories);
+
+        Categories saved = categoriesRepository.save(categories);
+
+        return CategoriesMap.buildCategoriesDTO(saved);
+    }
+
+    @Override
+    public Optional<CategoriesDTO> findById(Integer id) {
+
+        return categoriesRepository.findById(id)
+                .map(CategoriesMap::buildCategoriesDTO);
+    }
+
+    @Override
+    public List<CategoriesDTO> findAll() {
+
+        return categoriesRepository.findAll()
+                .stream()
+                .map(CategoriesMap::buildCategoriesDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public CategoriesDTO delete(Integer id) {
+
+        Categories categories = categoriesRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Categoria non trovata"));
+
+        categoriesRepository.delete(categories);
+
+        return CategoriesMap.buildCategoriesDTO(categories);
+    }
+}
