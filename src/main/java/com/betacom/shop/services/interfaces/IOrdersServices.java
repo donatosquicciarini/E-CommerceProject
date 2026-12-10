@@ -14,7 +14,6 @@ public interface IOrdersServices {
 	List<OrdersDTO> list() throws Exception;
 	
 	List<OrdersDTO> listByStatus(OrderStatus status) throws Exception;
-	List<OrdersDTO>  listByUser(Integer userId) throws Exception;
-	List<OrdersDTO> listByOrderDate(LocalDateTime startDate, LocalDateTime endDate) throws Exception;
+	List<OrdersDTO> listByUser(Integer userId) throws Exception;
 
 }

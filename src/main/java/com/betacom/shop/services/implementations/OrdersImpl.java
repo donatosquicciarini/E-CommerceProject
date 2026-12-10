@@ -11,6 +11,8 @@ import com.betacom.shop.dto.input.OrderItemsReq;
 import com.betacom.shop.dto.input.OrdersReq;
 import com.betacom.shop.dto.output.OrdersDTO;
 import com.betacom.shop.enums.OrderStatus;
+import com.betacom.shop.exceptions.ShopException;
+import com.betacom.shop.mapper.OrdersMap;
 import com.betacom.shop.models.Orders;
 import com.betacom.shop.models.Users;
 import com.betacom.shop.repositories.IOrdersRepository;
@@ -38,8 +40,7 @@ public class OrdersImpl implements IOrdersServices {
 
 
         Users user = usersR.findById(req.getUserId())
-            .orElseThrow(() ->
-                new IllegalArgumentException("Utente non trovato"));
+            .orElseThrow(() ->new ShopException("usr-ntfnd"));
 
 
         Orders ord = new Orders();
@@ -71,31 +72,37 @@ public class OrdersImpl implements IOrdersServices {
 
 	@Override
 	public void update(OrdersReq req) throws Exception {
-		// TODO Auto-generated method stub
+		log.debug("Update order {}", req);
+		Orders ord = ordersR.findById(req.getId()) 
+				.orElseThrow(() -> new ShopException("ord-ntfnd"));
 		
+		if (req.getShippingAddress() != null) ord.setShippingAddress(req.getShippingAddress());
+		ordersR.save(ord);
+		
+		log.debug("Ordine aggiornato con id: {}", ord.getId());
 	}
 
 	@Override
 	public List<OrdersDTO> list() throws Exception {
-		// TODO Auto-generated method stub
-		return null;
+		List<Orders> lO = ordersR.findAll();
+		return OrdersMap.buildOrdersDTO(lO);
 	}
 
 	@Override
 	public List<OrdersDTO> listByStatus(OrderStatus status) throws Exception {
-		// TODO Auto-generated method stub
-		return null;
+		log.debug("listByStatus {}", status);
+		List<Orders> lO = ordersR.findByStatus(status);
+
+		return OrdersMap.buildOrdersDTO(lO);
 	}
 
 	@Override
 	public List<OrdersDTO> listByUser(Integer userId) throws Exception {
-		// TODO Auto-generated method stub
-		return null;
+		log.debug("listByUser {}", userId);
+		List<Orders> lO = ordersR.findByUserId(userId);
+
+		return OrdersMap.buildOrdersDTO(lO);
 	}
 
-	@Override
-	public List<OrdersDTO> listByOrderDate(LocalDateTime startDate, LocalDateTime endDate) throws Exception {
-		// TODO Auto-generated method stub
-		return null;
-	}
+
 }

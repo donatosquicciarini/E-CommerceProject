@@ -13,4 +13,9 @@ public interface IOrderItemsRepository extends JpaRepository<OrderItems, Integer
 
 	// true se l'utente ha un ordine nello stato indicato con una variante del prodotto
 	boolean existsByOrderUserIdAndVariantProductIdAndOrderStatus(Integer userId, Integer productId, OrderStatus status);
+	
+	
+	List<OrderItems> findByVariantId(Integer variantId);
+	
+	
 }

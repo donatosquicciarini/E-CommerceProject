@@ -1,4 +1,5 @@
 package com.betacom.shop.services.implementations;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -6,6 +7,9 @@ import org.springframework.stereotype.Service;
 
 import com.betacom.shop.dto.input.OrderItemsReq;
 import com.betacom.shop.dto.output.OrderItemsDTO;
+import com.betacom.shop.exceptions.ShopException;
+import com.betacom.shop.mapper.OrderItemsMap;
+
 import com.betacom.shop.models.OrderItems;
 import com.betacom.shop.models.Orders;
 import com.betacom.shop.models.ProductsVariant;
@@ -34,17 +38,17 @@ public class OrderItemsImpl implements IOrderItemsServices {
         log.debug("Create OrderItem {}", req);
 
         Orders order = ordersR.findById(req.getOrderId())
-            .orElseThrow(() -> new Exception("Order not found"));
+            .orElseThrow(() -> new ShopException("ord-ntfnd"));
 
         ProductsVariant variant = variantsR.findById(req.getVariantId())
-            .orElseThrow(() -> new Exception("Variant not found"));
+            .orElseThrow(() -> new ShopException("var-ntfnd"));
 
         if (variant.getActive() == null || !variant.getActive()) {
-            throw new Exception("Variante non attiva");
+            throw new ShopException("var-ntact");
         }
 
         if (variant.getStock() < req.getQuantity()) {
-            throw new Exception("Sotck insufficente");
+            throw new ShopException("stock-insuff");
         }
 
         OrderItems item = new OrderItems();
@@ -62,27 +66,26 @@ public class OrderItemsImpl implements IOrderItemsServices {
             .multiply(BigDecimal.valueOf(req.getQuantity()));
     }
 
-	@Override
-	public void update(OrderItemsReq req) throws Exception {
-		// TODO Auto-generated method stub
-		
-	}
 
 	@Override
 	public List<OrderItemsDTO> list() throws Exception {
-		// TODO Auto-generated method stub
-		return null;
+		List<OrderItems> lI = orderItemsR.findAll();
+		return OrderItemsMap.buildOrderItemsDTO(lI);
 	}
 
 	@Override
 	public List<OrderItemsDTO> listByOrder(Integer orderId) throws Exception {
-		// TODO Auto-generated method stub
-		return null;
+		log.debug("listByOrder {}", orderId);
+		List<OrderItems> lI = orderItemsR.findByOrderId(orderId);
+
+		return OrderItemsMap.buildOrderItemsDTO(lI);
 	}
 
 	@Override
 	public List<OrderItemsDTO> listByVariant(Integer variantId) throws Exception {
-		// TODO Auto-generated method stub
-		return null;
+		log.debug("listByVariant {}", variantId);
+		List<OrderItems> lI = orderItemsR.findByVariantId(variantId);
+
+		return OrderItemsMap.buildOrderItemsDTO(lI);
 	}
 }
