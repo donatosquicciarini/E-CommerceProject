@@ -40,6 +40,7 @@ public class ProductsReq {
     @DecimalMin(value = "0.00", groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "prod-price-invalid")
     private BigDecimal price;
 
+    @Size(max = 1000, groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "prod-imageurl-too-long")
     private String imageUrl;
 
     @NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "prod-no-active")

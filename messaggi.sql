@@ -31,6 +31,7 @@ INSERT INTO messaggio_sistema (lang, code, messaggio) VALUES
     ('IT', 'ordit-orderid-invalid', 'Ordine obbligatorio'),
     ('IT', 'ordit-quantity-invalid', 'La quantità deve essere maggiore di zero'),
     ('IT', 'prod-description-too-long', 'Descrizione troppo lunga (max 1000 caratteri)'),
+    ('IT', 'prod-imageurl-too-long', 'URL dell''immagine troppo lungo (max 1000 caratteri)'),
     ('IT', 'prod-no-active', 'Stato del prodotto obbligatorio'),
     ('IT', 'prod-no-brand', 'Marca del prodotto obbligatoria'),
     ('IT', 'prod-no-cat', 'Categoria del prodotto obbligatoria'),

@@ -38,15 +38,16 @@ public class UsersImpl implements IUsersServices {
 	public void create(UsersReq req) throws Exception {
 		log.debug("create {}", req.getUsername());
 
+		String username = req.getUsername().trim();
 		String email = req.getEmail().trim().toLowerCase();
 
-		if (usersR.existsByUsernameIgnoreCase(req.getUsername()))
+		if (usersR.existsByUsernameIgnoreCase(username))
 			throw new ShopException("user-username-fnd");
 		if (usersR.existsByEmailIgnoreCase(email))
 			throw new ShopException("user-email-fnd");
 
 		Users user = new Users();
-		user.setUsername(req.getUsername());
+		user.setUsername(username);
 		user.setFirstName(req.getFirstName());
 		user.setLastName(req.getLastName());
 		user.setEmail(email);
@@ -64,14 +65,15 @@ public class UsersImpl implements IUsersServices {
 		Users user = usersR.findById(req.getId())
 				.orElseThrow(() -> new ShopException("user-ntfnd"));
 
+		String username = req.getUsername().trim();
 		String email = req.getEmail().trim().toLowerCase();
 
-		if (!user.getUsername().equalsIgnoreCase(req.getUsername()) && usersR.existsByUsernameIgnoreCase(req.getUsername()))
+		if (!user.getUsername().equalsIgnoreCase(username) && usersR.existsByUsernameIgnoreCase(username))
 			throw new ShopException("user-username-fnd");
 		if (!user.getEmail().equalsIgnoreCase(email) && usersR.existsByEmailIgnoreCase(email))
 			throw new ShopException("user-email-fnd");
 
-		user.setUsername(req.getUsername());
+		user.setUsername(username);
 		user.setFirstName(req.getFirstName());
 		user.setLastName(req.getLastName());
 		user.setEmail(email);
@@ -128,7 +130,7 @@ public class UsersImpl implements IUsersServices {
 		log.debug("login {}", req.getUsername());
 
 		// come in registrazione, lo username non distingue maiuscole/minuscole
-		Users user = usersR.findByUsernameIgnoreCase(req.getUsername())
+		Users user = usersR.findByUsernameIgnoreCase(req.getUsername().trim())
 				.orElseThrow(() -> new ShopException("login-invalid"));
 
 		if (!passwordEncoder.matches(req.getPassword(), user.getPassword()))
