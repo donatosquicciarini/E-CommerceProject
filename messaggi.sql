@@ -9,7 +9,7 @@ INSERT INTO messaggio_sistema (lang, code, messaggio) VALUES
     ('IT', 'cart-no-quantity', 'Quantità obbligatoria'),
     ('IT', 'cart-no-user', 'Utente obbligatorio'),
     ('IT', 'cart-no-var', 'Variante del prodotto obbligatoria'),
-    ('IT', 'cart-quantity-invalid', 'La quantità deve essere almeno 1'),
+    ('IT', 'cart-quantity-invalid', 'La quantità per prodotto deve essere tra 1 e 10'),
     ('IT', 'cat-fnd', 'Esiste già una categoria con questo nome'),
     ('IT', 'cat-has-prod', 'Impossibile eliminare una categoria che contiene prodotti'),
     ('IT', 'cat-no-id', 'Id della categoria obbligatorio'),

@@ -74,8 +74,11 @@ public class CartsImpl implements ICartsServices {
 
 		Optional<CartItems> esistente = itR.findByCartIdAndVariantId(cart.getId(), variante.getId());
 
-		// la quantità totale della riga non può superare lo stock
+		// la quantità totale della riga non può superare il limite per riga né lo stock
+		// (la validazione garantisce req.getQuantity() <= MAX_QUANTITY: la somma resta piccola, niente overflow)
 		int giaNelCarrello = esistente.map(CartItems::getQuantity).orElse(0);
+		if (giaNelCarrello + req.getQuantity() > CartItemReq.MAX_QUANTITY)
+			throw new ShopException("cart-quantity-invalid");
 		checkStock(variante, giaNelCarrello + req.getQuantity());
 
 		if (esistente.isPresent()) {
