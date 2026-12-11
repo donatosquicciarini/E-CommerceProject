@@ -38,6 +38,18 @@ public class OrdersController {
 				);
 	}
 	
+	// checkout: crea l'ordine dalle righe del carrello dell'utente e lo svuota
+	// body: { "userId": 1, "shippingAddress": "Via Roma 1" } — i controlli sono nel service
+	@PostMapping("/createFromCart")
+	public ResponseEntity<ResponseDTO> createFromCart(
+						@RequestBody OrdersReq req) throws Exception{
+		ordersS.createFromCart(req);
+		return ResponseEntity.ok(ResponseDTO.builder()
+				.msg("Create Sucessfull")
+				.build()
+				);
+	}
+
 	@PatchMapping("/update")
 	public ResponseEntity<ResponseDTO> update(
 						@Validated(ValidationGroup.Update.class)

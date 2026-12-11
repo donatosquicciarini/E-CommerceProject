@@ -3,6 +3,7 @@
 -- Uso: lanciarlo sul DB del progetto dopo define.sql.
 
 INSERT INTO messaggio_sistema (lang, code, messaggio) VALUES
+    ('IT', 'cart-empty', 'Il carrello è vuoto'),
     ('IT', 'cart-item-ntfnd', 'Elemento del carrello non trovato'),
     ('IT', 'cart-no-id', 'Id della riga del carrello obbligatorio'),
     ('IT', 'cart-no-quantity', 'Quantità obbligatoria'),

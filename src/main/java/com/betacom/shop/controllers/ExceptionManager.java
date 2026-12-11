@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.betacom.shop.dto.output.ResponseDTO;
+import com.betacom.shop.exceptions.ShopException;
 import com.betacom.shop.services.interfaces.IMessaggiService;
 
 import lombok.RequiredArgsConstructor;
@@ -19,17 +20,20 @@ public class ExceptionManager {
 
 	private final IMessaggiService msgS;
 
-	@ExceptionHandler(Exception.class)
-	public ResponseEntity<ResponseDTO> handlerException(Exception e) {
-		// eccezione senza messaggio (es. NullPointerException): errore inatteso, va loggato
-		if (e.getMessage() == null) {
-			log.error("Errore inatteso", e);
-			return ResponseEntity.badRequest().body(ResponseDTO.builder()
-					.msg(msgS.get("generic-error"))
-					.build());
-		}
+
+	@ExceptionHandler(ShopException.class)
+	public ResponseEntity<ResponseDTO> handlerShopException(ShopException e) {
 		return ResponseEntity.badRequest().body(ResponseDTO.builder()
 				.msg(msgS.get(e.getMessage()))
+				.build());
+	}
+
+
+	@ExceptionHandler(Exception.class)
+	public ResponseEntity<ResponseDTO> handlerException(Exception e) {
+		log.error("Errore inatteso", e);
+		return ResponseEntity.badRequest().body(ResponseDTO.builder()
+				.msg(msgS.get("generic-error"))
 				.build());
 	}
 

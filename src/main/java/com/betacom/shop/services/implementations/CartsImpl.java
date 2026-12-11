@@ -70,11 +70,7 @@ public class CartsImpl implements ICartsServices {
 		ProductsVariant variante = pdR.findById(req.getVariantId())
 				.orElseThrow(() -> new ShopException("var-ntfnd"));
 
-		// variante e prodotto devono essere acquistabili
-		if (!Boolean.TRUE.equals(variante.getActive()))
-			throw new ShopException("var-ntact");
-		if (!Boolean.TRUE.equals(variante.getProduct().getActive()))
-			throw new ShopException("prod-ntact");
+		checkAcquistabile(variante);
 
 		Optional<CartItems> esistente = itR.findByCartIdAndVariantId(cart.getId(), variante.getId());
 
@@ -105,6 +101,7 @@ public class CartsImpl implements ICartsServices {
 		CartItems riga= itR.findById(req.getId())
 				.orElseThrow(()-> new ShopException("cart-item-ntfnd"));
 
+		checkAcquistabile(riga.getVariant());
 		checkStock(riga.getVariant(), req.getQuantity());
 
 		riga.setQuantity(req.getQuantity());
@@ -125,6 +122,14 @@ public class CartsImpl implements ICartsServices {
 		cart.getItems().remove(riga);   // orphanRemoval: tiene allineata la lista del carrello
 		itR.delete(riga);
 		cart.setUpdatedAt(LocalDateTime.now());
+	}
+
+	// variante e prodotto devono essere acquistabili
+	private void checkAcquistabile(ProductsVariant variante) {
+		if (!Boolean.TRUE.equals(variante.getActive()))
+			throw new ShopException("var-ntact");
+		if (!Boolean.TRUE.equals(variante.getProduct().getActive()))
+			throw new ShopException("prod-ntact");
 	}
 
 	private void checkStock(ProductsVariant variante, int quantita) {

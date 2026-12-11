@@ -35,7 +35,8 @@ public class UsersReq {
 	private String lastName;
 
 	@NotBlank(groups = {ValidationGroup.Create.class}, message = "user-no-password")
-	@Size(min = 8, max = 100, groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "user-password-invalid")
+	// in Update la password è facoltativa (vuota = invariata): la lunghezza si controlla in UsersImpl.update
+	@Size(min = 8, max = 100, groups = {ValidationGroup.Create.class}, message = "user-password-invalid")
 	private String password;
 
 	@NotBlank(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "user-no-email")

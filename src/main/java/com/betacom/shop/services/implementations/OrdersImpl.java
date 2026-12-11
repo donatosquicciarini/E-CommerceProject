@@ -13,10 +13,12 @@ import com.betacom.shop.dto.output.OrdersDTO;
 import com.betacom.shop.enums.OrderStatus;
 import com.betacom.shop.exceptions.ShopException;
 import com.betacom.shop.mapper.OrdersMap;
+import com.betacom.shop.models.Carts;
 import com.betacom.shop.models.OrderItems;
 import com.betacom.shop.models.Orders;
 import com.betacom.shop.models.ProductsVariant;
 import com.betacom.shop.models.Users;
+import com.betacom.shop.repositories.ICartsRepository;
 import com.betacom.shop.repositories.IOrdersRepository;
 import com.betacom.shop.repositories.IUsersRepository;
 import com.betacom.shop.services.interfaces.IOrderItemsServices;
@@ -32,6 +34,7 @@ public class OrdersImpl implements IOrdersServices {
 
     private final IOrdersRepository ordersR;
     private final IUsersRepository usersR;
+    private final ICartsRepository cartsR;
     private final IOrderItemsServices orderItemsS;
 
     @Transactional
@@ -44,32 +47,73 @@ public class OrdersImpl implements IOrdersServices {
         Users user = usersR.findById(req.getUserId())
             .orElseThrow(() ->new ShopException("user-ntfnd"));
 
+        Orders ord = salvaOrdine(user, req.getShippingAddress(), req.getItems());
+
+        log.debug("Ordine creato con id: {}", ord.getId());
+    }
+
+    // crea l'ordine dalle righe del carrello e lo svuota, tutto in una transazione:
+    // se una riga fallisce (stock, variante disattivata...) non cambia niente
+    @Transactional
+    @Override
+    public void createFromCart(OrdersReq req) throws Exception {
+
+        log.debug("Create Order from cart {}", req);
+
+        // niente @Validated nel controller: i campi obbligatori si controllano qui
+        if (req.getUserId() == null)
+            throw new ShopException("ord-user-invalid");
+        if (req.getShippingAddress() == null || req.getShippingAddress().isBlank())
+            throw new ShopException("ord-no-add");
+
+        Users user = usersR.findById(req.getUserId())
+            .orElseThrow(() -> new ShopException("user-ntfnd"));
+
+        Carts cart = cartsR.findByUserId(user.getId())
+            .orElseThrow(() -> new ShopException("cart-empty"));
+        if (cart.getItems().isEmpty())
+            throw new ShopException("cart-empty");
+
+        // ogni riga del carrello diventa una riga d'ordine (gli items del body vengono ignorati)
+        List<OrderItemsReq> righe = cart.getItems().stream()
+            .map(ci -> OrderItemsReq.builder()
+                    .variantId(ci.getVariant().getId())
+                    .quantity(ci.getQuantity())
+                    .build())
+            .toList();
+
+        Orders ord = salvaOrdine(user, req.getShippingAddress(), righe);
+
+        // orphanRemoval: le righe vengono cancellate dal DB
+        cart.getItems().clear();
+        cart.setUpdatedAt(LocalDateTime.now());
+
+        log.debug("Ordine creato dal carrello con id: {}", ord.getId());
+    }
+
+    // salva l'ordine, crea le righe (controlli e scalo dello stock in OrderItemsImpl) e calcola il totale
+    private Orders salvaOrdine(Users user, String indirizzo, List<OrderItemsReq> righe) throws Exception {
 
         Orders ord = new Orders();
 
         ord.setUser(user);
         ord.setOrderDate(LocalDateTime.now());
         ord.setStatus(OrderStatus.PENDING_PAYMENT);
-        ord.setShippingAddress(req.getShippingAddress());
+        ord.setShippingAddress(indirizzo);
         ord.setTotal(BigDecimal.ZERO);
-
 
         ord = ordersR.save(ord);
 
         BigDecimal total = BigDecimal.ZERO;
 
-
-        for (OrderItemsReq item : req.getItems()) {
+        for (OrderItemsReq item : righe) {
             item.setOrderId(ord.getId());
             BigDecimal itemTotal = orderItemsS.create(item);
             total = total.add(itemTotal);
         }
 
-
         ord.setTotal(total);
-        ordersR.save(ord);
-
-        log.debug("Ordine creato con id: {}", ord.getId());
+        return ordersR.save(ord);
     }
 
 	@Transactional

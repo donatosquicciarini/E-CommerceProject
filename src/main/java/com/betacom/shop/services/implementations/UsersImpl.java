@@ -76,8 +76,12 @@ public class UsersImpl implements IUsersServices {
 		user.setLastName(req.getLastName());
 		user.setEmail(email);
 
-		if (req.getPassword() != null && !req.getPassword().isBlank())
+		// password vuota o assente = invariata; se c'è, stesse regole della registrazione
+		if (req.getPassword() != null && !req.getPassword().isBlank()) {
+			if (req.getPassword().length() < 8 || req.getPassword().length() > 100)
+				throw new ShopException("user-password-invalid");
 			user.setPassword(passwordEncoder.encode(req.getPassword()));
+		}
 
 		if (req.getRole() != null)
 			user.setRole(req.getRole());
@@ -123,7 +127,8 @@ public class UsersImpl implements IUsersServices {
 	public LoginDTO login(LoginReq req) throws Exception {
 		log.debug("login {}", req.getUsername());
 
-		Users user = usersR.findByUsername(req.getUsername())
+		// come in registrazione, lo username non distingue maiuscole/minuscole
+		Users user = usersR.findByUsernameIgnoreCase(req.getUsername())
 				.orElseThrow(() -> new ShopException("login-invalid"));
 
 		if (!passwordEncoder.matches(req.getPassword(), user.getPassword()))
