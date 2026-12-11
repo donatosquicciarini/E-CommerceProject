@@ -27,4 +27,6 @@ public class CartItemsDTO {
 	private BigDecimal price;
 	private Integer quantity;
 	private BigDecimal subtotal;
+	// false se variante o prodotto sono disattivati o lo stock non basta: la riga blocca il checkout
+	private Boolean available;
 }

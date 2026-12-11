@@ -20,6 +20,10 @@ public class CartItemsMap {
 				.price(c.getVariant().getProduct().getPrice())
 				// prezzo variante × quantità
 				.subtotal(c.getVariant().getProduct().getPrice().multiply(BigDecimal.valueOf(c.getQuantity())))
+				// stessi controlli del checkout (OrderItemsImpl.create)
+				.available(Boolean.TRUE.equals(c.getVariant().getActive())
+						&& Boolean.TRUE.equals(c.getVariant().getProduct().getActive())
+						&& c.getQuantity() <= c.getVariant().getStockQuantity())
 				.build();
 	}
 

@@ -30,6 +30,9 @@ public class CategoriesImpl implements ICategoriesServices {
     @Override
     public CategoriesDTO create(CategoriesReq req) {
 
+        // senza spazi iniziali/finali: "Guanti" e "Guanti " sono la stessa categoria
+        req.setName(req.getName().trim());
+
         if (categoriesRepository.existsByNameIgnoreCase(req.getName()))
             throw new ShopException("cat-fnd");
 
@@ -46,6 +49,8 @@ public class CategoriesImpl implements ICategoriesServices {
 
         Categories categories = categoriesRepository.findById(id)
                 .orElseThrow(() -> new ShopException("cat-ntfnd"));
+
+        req.setName(req.getName().trim());
 
         if (categoriesRepository.existsByNameIgnoreCaseAndIdNot(req.getName(), id))
             throw new ShopException("cat-fnd");
