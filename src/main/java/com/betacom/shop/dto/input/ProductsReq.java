@@ -7,6 +7,7 @@ import com.betacom.shop.enums.Brand;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -32,6 +33,7 @@ public class ProductsReq {
     @NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "prod-no-brand")
     private Brand brand;
 
+    @Size(max = 1000, groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "prod-description-too-long")
     private String description;
 
     @NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Create.class}, message = "prod-no-price")

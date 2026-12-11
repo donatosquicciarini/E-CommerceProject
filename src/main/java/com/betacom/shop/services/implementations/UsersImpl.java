@@ -78,7 +78,7 @@ public class UsersImpl implements IUsersServices {
 
 		// password vuota o assente = invariata; se c'è, stesse regole della registrazione
 		if (req.getPassword() != null && !req.getPassword().isBlank()) {
-			if (req.getPassword().length() < 8 || req.getPassword().length() > 100)
+			if (req.getPassword().length() < 8 || req.getPassword().length() > 50)
 				throw new ShopException("user-password-invalid");
 			user.setPassword(passwordEncoder.encode(req.getPassword()));
 		}

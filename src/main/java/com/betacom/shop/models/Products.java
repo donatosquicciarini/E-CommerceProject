@@ -28,7 +28,7 @@ public class Products {
     @Column(name = "brand")
     private Brand brand;
 
-    @Column(name = "description")
+    @Column(name = "description", length = 1000)
     private String description;
 
     @Column(name = "price", nullable = false, precision = 10, scale = 2)
