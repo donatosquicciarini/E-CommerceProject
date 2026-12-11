@@ -37,9 +37,8 @@ public class ProductsVariantMap {
         return variant;
     }
 
+    // taglia e colore non si cambiano: ordini e carrelli puntano alla variante
     public static void updateProductsVariant(ProductsVariantReq req, ProductsVariant variant) {
-        variant.setSize(req.getSize());
-        variant.setColor(req.getColor());
         variant.setStockQuantity(req.getStockQuantity());
         // active cambia solo se il client lo manda
         if (req.getActive() != null) variant.setActive(req.getActive());

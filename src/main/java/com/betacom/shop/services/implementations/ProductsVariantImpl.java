@@ -58,10 +58,6 @@ public class ProductsVariantImpl implements IProductsVariantServices {
         ProductsVariant variant = variantRepository.findById(req.getId())
                 .orElseThrow(() -> new ShopException("var-ntfnd"));
 
-        if (variantRepository.existsByProductIdAndSizeAndColorAndIdNot(
-                variant.getProduct().getId(), req.getSize(), req.getColor(), variant.getId()))
-            throw new ShopException("var-fnd");
-
         ProductsVariantMap.updateProductsVariant(req, variant);
         ProductsVariant saved = variantRepository.save(variant);
         return ProductsVariantMap.buildProductsVariantDTO(saved);

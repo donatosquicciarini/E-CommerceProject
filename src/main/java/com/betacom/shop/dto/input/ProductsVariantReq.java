@@ -20,10 +20,11 @@ public class ProductsVariantReq {
     @NotNull(groups = ValidationGroup.Create.class, message = "var-no-prod")
     private Integer productId;
 
-    @NotNull(groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "var-no-size")
+    // taglia e colore si scelgono solo in creazione: l'update li ignora
+    @NotNull(groups = ValidationGroup.Create.class, message = "var-no-size")
     private Size size;
 
-    @NotNull(groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "var-no-color")
+    @NotNull(groups = ValidationGroup.Create.class, message = "var-no-color")
     private Color color;
 
     @NotNull(groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "var-no-stock")
