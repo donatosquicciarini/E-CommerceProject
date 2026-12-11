@@ -3,10 +3,12 @@ package com.betacom.shop;
 import org.junit.platform.suite.api.SelectClasses;
 import org.junit.platform.suite.api.Suite;
 
-import com.betacom.shop.categories.CategoriesServiceTest;
 import com.betacom.shop.categories.CategoriesControllerTest;
-import com.betacom.shop.products.ProductsServiceTest;
+import com.betacom.shop.categories.CategoriesServiceTest;
 import com.betacom.shop.products.ProductsControllerTest;
+import com.betacom.shop.products.ProductsServiceTest;
+import com.betacom.shop.productsvariant.ProductsVariantControllerTest;
+import com.betacom.shop.productsvariant.ProductsVariantServiceTest;
 import com.betacom.shop.reviews.ReviewsControllerTest;
 import com.betacom.shop.reviews.ReviewsServiceTest;
 import com.betacom.shop.users.UsersControllerTest;
@@ -15,6 +17,8 @@ import com.betacom.shop.users.UsersServiceTest;
 @Suite
 @SelectClasses({
 	ECommerceProjectApplicationTests.class,
+	ProductsVariantServiceTest.class,
+	ProductsVariantControllerTest.class,
 	UsersServiceTest.class,
 	UsersControllerTest.class,
 	ReviewsServiceTest.class,
