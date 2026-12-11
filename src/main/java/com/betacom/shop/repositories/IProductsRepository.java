@@ -1,6 +1,7 @@
 package com.betacom.shop.repositories;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -18,4 +19,6 @@ public interface IProductsRepository extends JpaRepository<Products, Integer> {
     List<Products> findByActive(Boolean active);
 
     boolean existsByCategoryId(Integer categoryId);
+
+    Optional<Products> findByName(String name);
 }
