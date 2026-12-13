@@ -3,6 +3,7 @@ package com.betacom.shop;
 import org.junit.platform.suite.api.SelectClasses;
 import org.junit.platform.suite.api.Suite;
 
+import com.betacom.shop.carts.CartsControllerTest;
 import com.betacom.shop.carts.CartsServiceTest;
 import com.betacom.shop.categories.CategoriesControllerTest;
 import com.betacom.shop.categories.CategoriesServiceTest;
@@ -28,7 +29,8 @@ import com.betacom.shop.users.UsersServiceTest;
 	CategoriesControllerTest.class,
 	ProductsServiceTest.class,
 	ProductsControllerTest.class,
-	CartsServiceTest.class
+	CartsServiceTest.class,
+	CartsControllerTest.class
 })
 public class SuiteClass {
 
