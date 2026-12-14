@@ -7,6 +7,10 @@ import com.betacom.shop.carts.CartsControllerTest;
 import com.betacom.shop.carts.CartsServiceTest;
 import com.betacom.shop.categories.CategoriesControllerTest;
 import com.betacom.shop.categories.CategoriesServiceTest;
+import com.betacom.shop.orders.OrderItemsControllerTest;
+import com.betacom.shop.orders.OrderItemsServiceTest;
+import com.betacom.shop.orders.OrdersControllerTest;
+import com.betacom.shop.orders.OrdersServiceTest;
 import com.betacom.shop.products.ProductsControllerTest;
 import com.betacom.shop.products.ProductsServiceTest;
 import com.betacom.shop.productsvariant.ProductsVariantControllerTest;
@@ -30,7 +34,11 @@ import com.betacom.shop.users.UsersServiceTest;
 	ProductsServiceTest.class,
 	ProductsControllerTest.class,
 	CartsServiceTest.class,
-	CartsControllerTest.class
+	CartsControllerTest.class,
+	OrdersServiceTest.class,
+	OrdersControllerTest.class,
+	OrderItemsServiceTest.class,
+	OrderItemsControllerTest.class
 })
 public class SuiteClass {
 
