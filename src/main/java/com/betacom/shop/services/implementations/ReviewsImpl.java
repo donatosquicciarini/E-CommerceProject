@@ -18,6 +18,7 @@ import com.betacom.shop.repositories.IOrderItemsRepository;
 import com.betacom.shop.repositories.IProductsRepository;
 import com.betacom.shop.repositories.IReviewsRepository;
 import com.betacom.shop.repositories.IUsersRepository;
+import com.betacom.shop.security.CurrentUser;
 import com.betacom.shop.services.interfaces.IReviewsServices;
 
 import lombok.RequiredArgsConstructor;
@@ -32,13 +33,15 @@ public class ReviewsImpl implements IReviewsServices {
 	private final IUsersRepository usersR;
 	private final IProductsRepository productsR;
 	private final IOrderItemsRepository orderItemsR;
+	private final CurrentUser currentUser;
 
 	@Transactional
 	@Override
-	public void create(ReviewsReq req) throws Exception {
+	public void create(Integer userId, ReviewsReq req) throws Exception {
 		log.debug("create {}", req);
 
-		Users user = usersR.findById(req.getUserId())
+		// la recensione è sempre a nome dell'utente loggato
+		Users user = usersR.findById(userId)
 				.orElseThrow(() -> new ShopException("user-ntfnd"));
 		Products product = productsR.findById(req.getProductId())
 				.orElseThrow(() -> new ShopException("prod-ntfnd"));
@@ -62,11 +65,12 @@ public class ReviewsImpl implements IReviewsServices {
 
 	@Transactional
 	@Override
-	public void update(ReviewsReq req) throws Exception {
+	public void update(Integer userId, ReviewsReq req) throws Exception {
 		log.debug("update {}", req);
 
 		Reviews review = reviewsR.findById(req.getId())
 				.orElseThrow(() -> new ShopException("rev-ntfnd"));
+		currentUser.checkOwner(userId, review.getUser().getId(), "rev-forbidden");
 
 		if (req.getRating() != null) review.setRating(req.getRating());
 		if (req.getComment() != null) review.setComment(req.getComment());
@@ -76,11 +80,12 @@ public class ReviewsImpl implements IReviewsServices {
 
 	@Transactional
 	@Override
-	public void delete(Integer id) throws Exception {
+	public void delete(Integer userId, Integer id) throws Exception {
 		log.debug("delete {}", id);
 
 		Reviews review = reviewsR.findById(id)
 				.orElseThrow(() -> new ShopException("rev-ntfnd"));
+		currentUser.checkOwner(userId, review.getUser().getId(), "rev-forbidden");
 		reviewsR.delete(review);
 	}
 

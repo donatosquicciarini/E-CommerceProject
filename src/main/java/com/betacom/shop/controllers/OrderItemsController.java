@@ -1,6 +1,7 @@
 package com.betacom.shop.controllers;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -25,10 +26,12 @@ public class OrderItemsController {
 	}
 	
 	@GetMapping("/listByOrder")
-	public ResponseEntity<Object> listByOrder(@RequestParam Integer orderId)
+	public ResponseEntity<Object> listByOrder(
+			@AuthenticationPrincipal(expression = "claims['userId']") Long userId,
+			@RequestParam Integer orderId)
 			throws Exception{
 
-		return ResponseEntity.ok(orderItemsS.listByOrder(orderId));
+		return ResponseEntity.ok(orderItemsS.listByOrder(userId.intValue(), orderId));
 	}
 	
 	@GetMapping("/listByVariant")

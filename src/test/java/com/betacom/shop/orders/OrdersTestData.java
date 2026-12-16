@@ -75,7 +75,7 @@ public class OrdersTestData {
 		ordersR.deleteAll(ordersR.findByUserId(userId()));
 
 		for (var riga : cartsS.getCart(userId()).getItems()) {
-			cartsS.deleteItem(riga.getId());
+			cartsS.deleteItem(userId(), riga.getId());
 		}
 
 		stockIniziale.forEach(this::setStock);

@@ -14,4 +14,5 @@ public class LoginDTO {
 	private Integer id;
 	private String username;
 	private Roles role;
+	private String  accessToken;
 }

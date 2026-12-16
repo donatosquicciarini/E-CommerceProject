@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 
 import com.betacom.shop.dto.input.LoginReq;
 import com.betacom.shop.dto.input.UsersReq;
@@ -20,6 +21,7 @@ import com.betacom.shop.enums.Roles;
 import com.betacom.shop.exceptions.ShopException;
 import com.betacom.shop.models.Users;
 import com.betacom.shop.repositories.IUsersRepository;
+import com.betacom.shop.services.interfaces.IAuthServices;
 import com.betacom.shop.services.interfaces.IUsersServices;
 
 import lombok.extern.slf4j.Slf4j;
@@ -34,6 +36,12 @@ public class UsersServiceTest {
 
 	@Autowired
 	private IUsersRepository usersR;
+
+	@Autowired
+	private IAuthServices authS;
+
+	// per un ADMIN conta solo il ruolo: l'id non viene confrontato con nulla
+	private static final Integer ADMIN_ID = -1;
 
 	// richiesta valida riutilizzata dai test
 	private UsersReq mario() {
@@ -94,7 +102,7 @@ public class UsersServiceTest {
 	@Order(4)
 	public void loginOk() throws Exception {
 		log.debug("loginOk");
-		LoginDTO dto = usersS.login(login("mario", "password123"));
+		LoginDTO dto = authS.login(login("mario", "password123")).loginDTO();
 
 		assertNotNull(dto.getId());
 		assertEquals("mario", dto.getUsername());
@@ -107,16 +115,17 @@ public class UsersServiceTest {
 		log.debug("loginErrato");
 		// password sbagliata e username inesistente danno lo stesso errore
 		ShopException ex = assertThrows(ShopException.class,
-				() -> usersS.login(login("mario", "sbagliata")));
+				() -> authS.login(login("mario", "sbagliata")));
 		assertEquals("login-invalid", ex.getMessage());
 
 		ex = assertThrows(ShopException.class,
-				() -> usersS.login(login("nessuno", "password123")));
+				() -> authS.login(login("nessuno", "password123")));
 		assertEquals("login-invalid", ex.getMessage());
 	}
 
 	@Test
 	@Order(6)
+	@WithMockUser(username = "mario")
 	public void updateSenzaPassword() throws Exception {
 		log.debug("updateSenzaPassword");
 		Integer id = usersR.findByUsername("mario").orElseThrow().getId();
@@ -125,23 +134,25 @@ public class UsersServiceTest {
 		req.setId(id);
 		req.setLastName("Bianchi");
 		req.setPassword(null);
-		usersS.update(req);
+		usersS.update(id, req);
 
-		assertEquals("Bianchi", usersS.getById(id).getLastName());
+		assertEquals("Bianchi", usersS.getById(id, id).getLastName());
 		// senza password nella richiesta, la vecchia deve funzionare ancora
-		assertNotNull(usersS.login(login("mario", "password123")));
+		assertNotNull(authS.login(login("mario", "password123")));
 	}
 
 	@Test
 	@Order(7)
+	@WithMockUser(roles = "ADMIN")
 	public void getByIdInesistente() {
 		log.debug("getByIdInesistente");
-		ShopException ex = assertThrows(ShopException.class, () -> usersS.getById(99999));
+		ShopException ex = assertThrows(ShopException.class, () -> usersS.getById(ADMIN_ID, 99999));
 		assertEquals("user-ntfnd", ex.getMessage());
 	}
 
 	@Test
 	@Order(8)
+	@WithMockUser(roles = "ADMIN")
 	public void delete() throws Exception {
 		log.debug("delete");
 		UsersReq req = mario();
@@ -152,7 +163,71 @@ public class UsersServiceTest {
 
 		usersS.delete(id);
 
-		ShopException ex = assertThrows(ShopException.class, () -> usersS.getById(id));
+		ShopException ex = assertThrows(ShopException.class, () -> usersS.getById(ADMIN_ID, id));
 		assertEquals("user-ntfnd", ex.getMessage());
+	}
+
+	// ---------- ruoli ----------
+
+	@Test
+	@Order(9)
+	public void createIgnoraRuoloAdmin() throws Exception {
+		log.debug("createIgnoraRuoloAdmin");
+		// registrazione pubblica (nessun utente loggato): il ruolo richiesto viene ignorato
+		UsersReq req = mario();
+		req.setUsername("furbetto");
+		req.setEmail("furbetto@test.it");
+		req.setRole(Roles.ADMIN);
+		usersS.create(req);
+
+		assertEquals(Roles.USER, usersR.findByUsername("furbetto").orElseThrow().getRole());
+	}
+
+	@Test
+	@Order(10)
+	@WithMockUser(roles = "ADMIN")
+	public void createAdminDaAdmin() throws Exception {
+		log.debug("createAdminDaAdmin");
+		UsersReq req = mario();
+		req.setUsername("nuovoadmin");
+		req.setEmail("nuovoadmin@test.it");
+		req.setRole(Roles.ADMIN);
+		usersS.create(req);
+
+		assertEquals(Roles.ADMIN, usersR.findByUsername("nuovoadmin").orElseThrow().getRole());
+	}
+
+	@Test
+	@Order(11)
+	@WithMockUser(username = "mario")
+	public void updateRuoloDaUserIgnorato() throws Exception {
+		log.debug("updateRuoloDaUserIgnorato");
+		Users mario = usersR.findByUsername("mario").orElseThrow();
+
+		UsersReq req = mario();
+		req.setId(mario.getId());
+		req.setPassword(null);
+		req.setRole(Roles.ADMIN);
+		usersS.update(mario.getId(), req);
+
+		assertEquals(Roles.USER, usersR.findByUsername("mario").orElseThrow().getRole());
+	}
+
+	@Test
+	@Order(12)
+	@WithMockUser(username = "mario")
+	public void updateAltroUtenteVietato() {
+		log.debug("updateAltroUtenteVietato");
+		Integer marioId = usersR.findByUsername("mario").orElseThrow().getId();
+		Users altro = usersR.findByUsername("furbetto").orElseThrow();
+
+		UsersReq req = mario();
+		req.setId(altro.getId());
+		req.setUsername("furbetto");
+		req.setEmail("furbetto@test.it");
+		req.setPassword(null);
+
+		ShopException ex = assertThrows(ShopException.class, () -> usersS.update(marioId, req));
+		assertEquals("user-forbidden", ex.getMessage());
 	}
 }

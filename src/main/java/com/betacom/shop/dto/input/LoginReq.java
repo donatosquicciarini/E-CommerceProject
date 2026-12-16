@@ -14,8 +14,4 @@ public class LoginReq {
 	@NotBlank(groups = {ValidationGroup.Create.class}, message = "login-no-password")
 	private String password;
 
-	@Override
-	public String toString() {
-		return "LoginReq [username=" + username + "]";
-	}
 }

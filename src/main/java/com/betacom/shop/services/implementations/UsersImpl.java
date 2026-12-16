@@ -6,10 +6,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.betacom.shop.dto.input.LoginReq;
 import com.betacom.shop.dto.input.UsersReq;
-import com.betacom.shop.dto.output.LoginDTO;
+import com.betacom.shop.dto.output.MeDTO;
 import com.betacom.shop.dto.output.UsersDTO;
+import com.betacom.shop.enums.Roles;
 import com.betacom.shop.exceptions.ShopException;
 import com.betacom.shop.mapper.UsersMap;
 import com.betacom.shop.models.Users;
@@ -17,6 +17,7 @@ import com.betacom.shop.repositories.ICartsRepository;
 import com.betacom.shop.repositories.IOrdersRepository;
 import com.betacom.shop.repositories.IReviewsRepository;
 import com.betacom.shop.repositories.IUsersRepository;
+import com.betacom.shop.security.CurrentUser;
 import com.betacom.shop.services.interfaces.IUsersServices;
 
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ public class UsersImpl implements IUsersServices {
 	private final IReviewsRepository reviewsR;
 	private final ICartsRepository cartsR;
 	private final PasswordEncoder passwordEncoder;
+	private final CurrentUser currentUser;
 
 	@Transactional
 	@Override
@@ -52,18 +54,22 @@ public class UsersImpl implements IUsersServices {
 		user.setLastName(req.getLastName());
 		user.setEmail(email);
 		user.setPassword(passwordEncoder.encode(req.getPassword()));
-		user.setRole(req.getRole());
+		// solo un ADMIN può scegliere il ruolo; la registrazione pubblica crea sempre USER
+		user.setRole(currentUser.isAdmin() && req.getRole() != null ? req.getRole() : Roles.USER);
 
 		usersR.save(user);
 	}
 
 	@Transactional
 	@Override
-	public void update(UsersReq req) throws Exception {
+	public void update(Integer userId, UsersReq req) throws Exception {
 		log.debug("update {}", req.getId());
 
 		Users user = usersR.findById(req.getId())
 				.orElseThrow(() -> new ShopException("user-ntfnd"));
+
+		// un USER può modificare solo il proprio profilo
+		currentUser.checkOwner(userId, user.getId(), "user-forbidden");
 
 		String username = req.getUsername().trim();
 		String email = req.getEmail().trim().toLowerCase();
@@ -85,7 +91,8 @@ public class UsersImpl implements IUsersServices {
 			user.setPassword(passwordEncoder.encode(req.getPassword()));
 		}
 
-		if (req.getRole() != null)
+		// il ruolo lo cambia solo un ADMIN
+		if (currentUser.isAdmin() && req.getRole() != null)
 			user.setRole(req.getRole());
 
 		usersR.save(user);
@@ -117,29 +124,31 @@ public class UsersImpl implements IUsersServices {
 
 	@Transactional(readOnly = true)
 	@Override
-	public UsersDTO getById(Integer id) throws Exception {
+	public MeDTO me(Integer userId) throws Exception {
+		log.debug("me {}", userId);
+		Users user = usersR.findById(userId)
+				.orElseThrow(() -> new ShopException("user-ntfnd"));
+		// il carrello nasce al primo utilizzo: può non esistere ancora
+		int cartSize = cartsR.findByUserId(userId)
+				.map(c -> c.getItems().size())
+				.orElse(0);
+		return MeDTO.builder()
+				.id(user.getId())
+				.username(user.getUsername())
+				.role(user.getRole())
+				.cartSize(cartSize)
+				.build();
+	}
+
+	@Transactional(readOnly = true)
+	@Override
+	public UsersDTO getById(Integer userId, Integer id) throws Exception {
 		log.debug("getById {}", id);
+		// un USER può leggere solo il proprio profilo
+		currentUser.checkOwner(userId, id, "user-forbidden");
 		Users user = usersR.findById(id)
 				.orElseThrow(() -> new ShopException("user-ntfnd"));
 		return UsersMap.buildUsersDTO(user);
 	}
 
-	@Transactional(readOnly = true)
-	@Override
-	public LoginDTO login(LoginReq req) throws Exception {
-		log.debug("login {}", req.getUsername());
-
-		// come in registrazione, lo username non distingue maiuscole/minuscole
-		Users user = usersR.findByUsernameIgnoreCase(req.getUsername().trim())
-				.orElseThrow(() -> new ShopException("login-invalid"));
-
-		if (!passwordEncoder.matches(req.getPassword(), user.getPassword()))
-			throw new ShopException("login-invalid");
-
-		return LoginDTO.builder()
-				.id(user.getId())
-				.username(user.getUsername())
-				.role(user.getRole())
-				.build();
-	}
 }

@@ -25,9 +25,6 @@ public class OrdersReq {
 	@NotNull(groups = {ValidationGroup.Update.class} , message = "ord-no-id" )
 	private Integer id;
 	
-	@NotNull(groups = ValidationGroup.Create.class , message = "ord-user-invalid")
-	private Integer userId;
-	
 	@NotBlank(groups = ValidationGroup.Create.class , message = "ord-no-add")	
 	private String shippingAddress;
 	

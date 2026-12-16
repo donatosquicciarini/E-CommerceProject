@@ -16,21 +16,28 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.function.Executable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 
+import com.betacom.shop.carts.CartsTestData;
 import com.betacom.shop.dto.input.CartItemReq;
 import com.betacom.shop.dto.input.OrderItemsReq;
 import com.betacom.shop.dto.input.OrdersReq;
+import com.betacom.shop.dto.input.UsersReq;
 import com.betacom.shop.dto.output.OrdersDTO;
 import com.betacom.shop.enums.OrderStatus;
 import com.betacom.shop.enums.Size;
 import com.betacom.shop.exceptions.ShopException;
+import com.betacom.shop.repositories.IUsersRepository;
 import com.betacom.shop.services.interfaces.ICartsServices;
+import com.betacom.shop.services.interfaces.IOrderItemsServices;
 import com.betacom.shop.services.interfaces.IOrdersServices;
+import com.betacom.shop.services.interfaces.IUsersServices;
 
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @SpringBootTest
+@WithMockUser(username = CartsTestData.CLIENTE, roles = "ADMIN")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class OrdersServiceTest {
 
@@ -45,6 +52,15 @@ public class OrdersServiceTest {
 	@Autowired
 	private OrdersTestData data;
 
+	@Autowired
+	private IUsersServices usersS;
+
+	@Autowired
+	private IOrderItemsServices orderItemsS;
+
+	@Autowired
+	private IUsersRepository usersR;
+
 	// id dell'ordine "principale" che attraversa tutti gli stati (creato in createOrdine)
 	private static Integer idOrdine;
 
@@ -57,16 +73,15 @@ public class OrdersServiceTest {
 				.build();
 	}
 
-	private OrdersReq ordine(Integer userId, String indirizzo, OrderItemsReq... righe) {
+	private OrdersReq ordine(String indirizzo, OrderItemsReq... righe) {
 		return OrdersReq.builder()
-				.userId(userId)
 				.shippingAddress(indirizzo)
 				.items(List.of(righe))
 				.build();
 	}
 
 	private OrdersReq ordineM(Integer quantity) {
-		return ordine(data.userId(), INDIRIZZO, riga(OrdersTestData.PRODOTTO, Size.M, quantity));
+		return ordine(INDIRIZZO, riga(OrdersTestData.PRODOTTO, Size.M, quantity));
 	}
 
 	private void errore(String codice, Executable codiceDaEseguire) {
@@ -75,7 +90,7 @@ public class OrdersServiceTest {
 	}
 
 	private List<OrdersDTO> ordiniUtente() throws Exception {
-		return ordersS.listByUser(data.userId());
+		return ordersS.myOrders(data.userId());
 	}
 
 	private OrdersDTO ultimoOrdine() throws Exception {
@@ -118,7 +133,7 @@ public class OrdersServiceTest {
 		log.debug("createOrdine");
 		int stockPrima = stockM();
 
-		ordersS.create(ordineM(2));
+		ordersS.create(data.userId(), ordineM(2));
 
 		assertEquals(1, ordiniUtente().size());
 		OrdersDTO o = ultimoOrdine();
@@ -141,7 +156,7 @@ public class OrdersServiceTest {
 		int stockPrima = stockM();
 
 		// stessa variante su due righe: ogni riga controlla lo stock e lo scala
-		ordersS.create(ordine(data.userId(), INDIRIZZO,
+		ordersS.create(data.userId(), ordine(INDIRIZZO,
 				riga(OrdersTestData.PRODOTTO, Size.M, 1),
 				riga(OrdersTestData.PRODOTTO, Size.M, 2)));
 
@@ -162,15 +177,14 @@ public class OrdersServiceTest {
 		int ordiniPrima = ordiniUtente().size();
 		int stockPrima = stockM();
 
-		errore("user-ntfnd", () -> ordersS.create(ordine(9999, INDIRIZZO, riga(OrdersTestData.PRODOTTO, Size.M, 1))));
-		errore("ordit-quantity-invalid", () -> ordersS.create(ordineM(0)));
-		errore("var-ntact", () -> ordersS.create(ordine(data.userId(), INDIRIZZO, riga(OrdersTestData.PRODOTTO, Size.S, 1))));
-		errore("prod-ntact", () -> ordersS.create(ordine(data.userId(), INDIRIZZO, riga(OrdersTestData.PRODOTTO_SPENTO, Size.M, 1))));
-		errore("stock-insuff", () -> ordersS.create(ordine(data.userId(), INDIRIZZO, riga(OrdersTestData.PRODOTTO, Size.L, 3))));
+		errore("ordit-quantity-invalid", () -> ordersS.create(data.userId(), ordineM(0)));
+		errore("var-ntact", () -> ordersS.create(data.userId(), ordine(INDIRIZZO, riga(OrdersTestData.PRODOTTO, Size.S, 1))));
+		errore("prod-ntact", () -> ordersS.create(data.userId(), ordine(INDIRIZZO, riga(OrdersTestData.PRODOTTO_SPENTO, Size.M, 1))));
+		errore("stock-insuff", () -> ordersS.create(data.userId(), ordine(INDIRIZZO, riga(OrdersTestData.PRODOTTO, Size.L, 3))));
 
 		OrderItemsReq inesistente = riga(OrdersTestData.PRODOTTO, Size.M, 1);
 		inesistente.setVariantId(9999);
-		errore("var-ntfnd", () -> ordersS.create(ordine(data.userId(), INDIRIZZO, inesistente)));
+		errore("var-ntfnd", () -> ordersS.create(data.userId(), ordine(INDIRIZZO, inesistente)));
 
 		assertEquals(ordiniPrima, ordiniUtente().size(), "un ordine fallito non deve restare salvato");
 		assertEquals(stockPrima, stockM());
@@ -184,7 +198,7 @@ public class OrdersServiceTest {
 		int stockPrima = stockM();
 
 		// la prima riga e' valida (scala lo stock), la seconda fallisce: deve tornare tutto com'era
-		errore("stock-insuff", () -> ordersS.create(ordine(data.userId(), INDIRIZZO,
+		errore("stock-insuff", () -> ordersS.create(data.userId(), ordine(INDIRIZZO,
 				riga(OrdersTestData.PRODOTTO, Size.M, 1),
 				riga(OrdersTestData.PRODOTTO, Size.L, 3))));
 
@@ -198,11 +212,11 @@ public class OrdersServiceTest {
 	@Order(7)
 	public void updateIndirizzo() throws Exception {
 		log.debug("updateIndirizzo");
-		ordersS.update(OrdersReq.builder().id(idOrdine).shippingAddress("Nuova 2").build());
+		ordersS.update(data.userId(), OrdersReq.builder().id(idOrdine).shippingAddress("Nuova 2").build());
 		assertEquals("Nuova 2", ordine(idOrdine).getShippingAddress());
 
 		// null = indirizzo invariato
-		ordersS.update(OrdersReq.builder().id(idOrdine).build());
+		ordersS.update(data.userId(), OrdersReq.builder().id(idOrdine).build());
 		assertEquals("Nuova 2", ordine(idOrdine).getShippingAddress());
 	}
 
@@ -210,8 +224,8 @@ public class OrdersServiceTest {
 	@Order(8)
 	public void updateErrori() {
 		log.debug("updateErrori");
-		errore("ord-ntfnd", () -> ordersS.update(OrdersReq.builder().id(9999).shippingAddress("x").build()));
-		errore("ord-no-add", () -> ordersS.update(OrdersReq.builder().id(idOrdine).shippingAddress("   ").build()));
+		errore("ord-ntfnd", () -> ordersS.update(data.userId(), OrdersReq.builder().id(9999).shippingAddress("x").build()));
+		errore("ord-no-add", () -> ordersS.update(data.userId(), OrdersReq.builder().id(idOrdine).shippingAddress("   ").build()));
 	}
 
 	// ---------- changeStatus: transizioni ----------
@@ -243,7 +257,7 @@ public class OrdersServiceTest {
 		assertEquals(OrderStatus.PAID, ordine(idOrdine).getStatus());
 
 		// da PAID l'indirizzo e' ancora modificabile
-		ordersS.update(OrdersReq.builder().id(idOrdine).shippingAddress("Da pagato 3").build());
+		ordersS.update(data.userId(), OrdersReq.builder().id(idOrdine).shippingAddress("Da pagato 3").build());
 		assertEquals("Da pagato 3", ordine(idOrdine).getShippingAddress());
 
 		errore("ord-status-invalid", () -> ordersS.changeStatus(idOrdine, OrderStatus.PENDING_PAYMENT));
@@ -261,7 +275,7 @@ public class OrdersServiceTest {
 		assertEquals(stockPrima, stockM(), "solo l'annullamento ripristina lo stock");
 
 		// dopo la spedizione l'indirizzo non si cambia piu'
-		errore("ord-not-editable", () -> ordersS.update(OrdersReq.builder().id(idOrdine).shippingAddress("Tardi 4").build()));
+		errore("ord-not-editable", () -> ordersS.update(data.userId(), OrdersReq.builder().id(idOrdine).shippingAddress("Tardi 4").build()));
 		assertEquals("Da pagato 3", ordine(idOrdine).getShippingAddress());
 
 		errore("ord-status-invalid", () -> ordersS.changeStatus(idOrdine, OrderStatus.PAID));
@@ -277,7 +291,7 @@ public class OrdersServiceTest {
 
 		errore("ord-status-invalid", () -> ordersS.changeStatus(idOrdine, OrderStatus.CANCELLED));
 		errore("ord-status-invalid", () -> ordersS.changeStatus(idOrdine, OrderStatus.PAID));
-		errore("ord-not-editable", () -> ordersS.update(OrdersReq.builder().id(idOrdine).shippingAddress("x").build()));
+		errore("ord-not-editable", () -> ordersS.update(data.userId(), OrdersReq.builder().id(idOrdine).shippingAddress("x").build()));
 	}
 
 	@Test
@@ -286,7 +300,7 @@ public class OrdersServiceTest {
 		log.debug("annullamentoRipristinaStock_eStatoFinale");
 		int stockPrima = stockM();
 
-		ordersS.create(ordineM(3));
+		ordersS.create(data.userId(), ordineM(3));
 		OrdersDTO o = ultimoOrdine();
 		assertEquals(stockPrima - 3, stockM());
 
@@ -297,7 +311,7 @@ public class OrdersServiceTest {
 
 		errore("ord-status-invalid", () -> ordersS.changeStatus(o.getId(), OrderStatus.PENDING_PAYMENT));
 		errore("ord-status-invalid", () -> ordersS.changeStatus(o.getId(), OrderStatus.PAID));
-		errore("ord-not-editable", () -> ordersS.update(OrdersReq.builder().id(o.getId()).shippingAddress("x").build()));
+		errore("ord-not-editable", () -> ordersS.update(data.userId(), OrdersReq.builder().id(o.getId()).shippingAddress("x").build()));
 	}
 
 	@Test
@@ -306,7 +320,7 @@ public class OrdersServiceTest {
 		log.debug("annullamentoDaPagato_ripristinaStock");
 		int stockPrima = stockM();
 
-		ordersS.create(ordineM(1));
+		ordersS.create(data.userId(), ordineM(1));
 		OrdersDTO o = ultimoOrdine();
 		ordersS.changeStatus(o.getId(), OrderStatus.PAID);
 		ordersS.changeStatus(o.getId(), OrderStatus.CANCELLED);
@@ -320,11 +334,9 @@ public class OrdersServiceTest {
 	@Order(16)
 	public void createFromCartErrori() {
 		log.debug("createFromCartErrori");
-		errore("ord-user-invalid", () -> ordersS.createFromCart(OrdersReq.builder().shippingAddress(INDIRIZZO).build()));
-		errore("ord-no-add", () -> ordersS.createFromCart(OrdersReq.builder().userId(data.userId()).build()));
-		errore("ord-no-add", () -> ordersS.createFromCart(OrdersReq.builder().userId(data.userId()).shippingAddress("  ").build()));
-		errore("user-ntfnd", () -> ordersS.createFromCart(OrdersReq.builder().userId(9999).shippingAddress(INDIRIZZO).build()));
-		errore("cart-empty", () -> ordersS.createFromCart(OrdersReq.builder().userId(data.userId()).shippingAddress(INDIRIZZO).build()));
+		errore("ord-no-add", () -> ordersS.createFromCart(data.userId(), OrdersReq.builder().build()));
+		errore("ord-no-add", () -> ordersS.createFromCart(data.userId(), OrdersReq.builder().shippingAddress("  ").build()));
+		errore("cart-empty", () -> ordersS.createFromCart(data.userId(), OrdersReq.builder().shippingAddress(INDIRIZZO).build()));
 	}
 
 	@Test
@@ -332,15 +344,15 @@ public class OrdersServiceTest {
 	public void createFromCartStockInsufficiente_nonCambiaNiente() throws Exception {
 		log.debug("createFromCartStockInsufficiente_nonCambiaNiente");
 		Integer variantId = data.variantId(OrdersTestData.PRODOTTO, Size.M);
-		cartsS.addItem(CartItemReq.builder().userId(data.userId()).variantId(variantId).quantity(2).build());
+		cartsS.addItem(data.userId(), CartItemReq.builder().variantId(variantId).quantity(2).build());
 
 		int ordiniPrima = ordiniUtente().size();
 		int stockOriginale = stockM();
 		data.setStock(variantId, 1); // nel frattempo lo stock e' sceso sotto la quantita' nel carrello
 
 		try {
-			errore("stock-insuff", () -> ordersS.createFromCart(
-					OrdersReq.builder().userId(data.userId()).shippingAddress(INDIRIZZO).build()));
+			errore("stock-insuff", () -> ordersS.createFromCart(data.userId(), 
+					OrdersReq.builder().shippingAddress(INDIRIZZO).build()));
 
 			assertEquals(ordiniPrima, ordiniUtente().size(), "nessun ordine deve restare");
 			assertEquals(1, cartsS.getCart(data.userId()).getItems().size(), "il carrello non va svuotato");
@@ -358,7 +370,7 @@ public class OrdersServiceTest {
 		int stockPrima = stockM();
 
 		// il carrello (M x2) e' quello lasciato dal test precedente; gli items nel body vanno ignorati
-		ordersS.createFromCart(ordine(data.userId(), INDIRIZZO, riga(OrdersTestData.PRODOTTO, Size.L, 99)));
+		ordersS.createFromCart(data.userId(), ordine(INDIRIZZO, riga(OrdersTestData.PRODOTTO, Size.L, 99)));
 
 		assertEquals(ordiniPrima + 1, ordiniUtente().size());
 		OrdersDTO o = ultimoOrdine();
@@ -385,11 +397,88 @@ public class OrdersServiceTest {
 
 	@Test
 	@Order(20)
-	public void listEListByUser() throws Exception {
-		log.debug("listEListByUser");
+	public void listEMyOrders() throws Exception {
+		log.debug("listEMyOrders");
 		assertTrue(ordersS.list().size() >= ordiniUtente().size());
 		assertTrue(ordiniUtente().stream().allMatch(o -> o.getUser() != null));
-		assertEquals(0, ordersS.listByUser(9999).size());
+	}
+
+	// ---------- un USER non tocca gli ordini degli altri ----------
+
+	private static final String INTRUSO = "ord_intruso";
+
+	@Test
+	@Order(21)
+	public void preparaIntruso() throws Exception {
+		log.debug("preparaIntruso");
+		usersS.create(UsersReq.builder()
+				.username(INTRUSO).firstName("Intruso").lastName("Test")
+				.email("ord_intruso@test.it").password("password123")
+				.build());
+	}
+
+	@Test
+	@Order(22)
+	@WithMockUser(username = INTRUSO)
+	public void intrusoNonToccaOrdiniAltrui() throws Exception {
+		log.debug("intrusoNonToccaOrdiniAltrui");
+		Integer intrusoId = usersR.findByUsername(INTRUSO).orElseThrow().getId();
+		errore("ord-forbidden", () -> ordersS.update(intrusoId, OrdersReq.builder().id(idOrdine).shippingAddress("Via Falsa 1").build()));
+		// "i miei ordini" dell'intruso non contengono quelli del cliente
+		assertTrue(ordersS.myOrders(intrusoId).isEmpty());
+		errore("ord-forbidden", () -> orderItemsS.listByOrder(intrusoId, idOrdine));
+		// non può né pagare né annullare un ordine altrui
+		errore("ord-forbidden", () -> ordersS.pay(intrusoId, idOrdine));
+		errore("ord-forbidden", () -> ordersS.cancel(intrusoId, idOrdine));
+	}
+
+	// ---------- il cliente paga e annulla i propri ordini ----------
+
+	@Test
+	@Order(23)
+	@WithMockUser(username = CartsTestData.CLIENTE)
+	public void clientePagaEAnnulla() throws Exception {
+		log.debug("clientePagaEAnnulla");
+		int stockIniziale = stockM();
+
+		ordersS.create(data.userId(), ordineM(2));
+		Integer id = ultimoOrdine().getId();
+		assertEquals(stockIniziale - 2, stockM());
+
+		ordersS.pay(data.userId(), id);
+		assertEquals(OrderStatus.PAID, ordine(id).getStatus());
+		errore("ord-status-invalid", () -> ordersS.pay(data.userId(), id));
+
+		ordersS.cancel(data.userId(), id);
+		assertEquals(OrderStatus.CANCELLED, ordine(id).getStatus());
+		assertEquals(stockIniziale, stockM());
+		errore("ord-status-invalid", () -> ordersS.cancel(data.userId(), id));
+		errore("ord-status-invalid", () -> ordersS.pay(data.userId(), id));
+	}
+
+	@Test
+	@Order(24)
+	@WithMockUser(username = CartsTestData.CLIENTE)
+	public void clienteAnnullaPrimaDiPagare() throws Exception {
+		log.debug("clienteAnnullaPrimaDiPagare");
+		int stockIniziale = stockM();
+
+		ordersS.create(data.userId(), ordineM(1));
+		Integer id = ultimoOrdine().getId();
+		ordersS.cancel(data.userId(), id);
+		assertEquals(OrderStatus.CANCELLED, ordine(id).getStatus());
+		assertEquals(stockIniziale, stockM());
+	}
+
+	@Test
+	@Order(25)
+	@WithMockUser(username = CartsTestData.CLIENTE)
+	public void clienteNonCambiaOrdiniConsegnati() throws Exception {
+		log.debug("clienteNonCambiaOrdiniConsegnati");
+		// idOrdine è DELIVERED: non si paga e non si annulla più
+		errore("ord-status-invalid", () -> ordersS.pay(data.userId(), idOrdine));
+		errore("ord-status-invalid", () -> ordersS.cancel(data.userId(), idOrdine));
+		errore("ord-ntfnd", () -> ordersS.cancel(data.userId(), 999999));
 	}
 
 	// ---------- cleanup ----------

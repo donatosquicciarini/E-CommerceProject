@@ -35,3 +35,9 @@ build/
 
 /define.sql
 /drop.sql
+
+# immagini caricate
+/uploads/
+
+**/private.pem
+**/public.pem

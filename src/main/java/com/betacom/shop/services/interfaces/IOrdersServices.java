@@ -7,13 +7,15 @@ import com.betacom.shop.dto.output.OrdersDTO;
 import com.betacom.shop.enums.OrderStatus;
 
 public interface IOrdersServices {
-	void create(OrdersReq req) throws Exception;
-	void createFromCart(OrdersReq req) throws Exception;
-	void update(OrdersReq req) throws Exception;
+	void create(Integer userId, OrdersReq req) throws Exception;
+	void createFromCart(Integer userId, OrdersReq req) throws Exception;
+	void update(Integer userId, OrdersReq req) throws Exception;
 	void changeStatus(Integer id, OrderStatus status) throws Exception;
+	void pay(Integer userId, Integer id) throws Exception;
+	void cancel(Integer userId, Integer id) throws Exception;
 	List<OrdersDTO> list() throws Exception;
 	
 	List<OrdersDTO> listByStatus(OrderStatus status) throws Exception;
-	List<OrdersDTO> listByUser(Integer userId) throws Exception;
+	List<OrdersDTO> myOrders(Integer userId) throws Exception;
 
 }

@@ -16,6 +16,7 @@ import com.betacom.shop.models.ProductsVariant;
 import com.betacom.shop.repositories.IOrderItemsRepository;
 import com.betacom.shop.repositories.IOrdersRepository;
 import com.betacom.shop.repositories.IProductsVariantRepository;
+import com.betacom.shop.security.CurrentUser;
 import com.betacom.shop.services.interfaces.IOrderItemsServices;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +31,7 @@ public class OrderItemsImpl implements IOrderItemsServices {
     private final IOrderItemsRepository orderItemsR;
     private final IOrdersRepository ordersR;
     private final IProductsVariantRepository variantsR;
+    private final CurrentUser currentUser;
 
     @Transactional
     @Override
@@ -88,8 +90,11 @@ public class OrderItemsImpl implements IOrderItemsServices {
 
 	@Transactional(readOnly = true)
 	@Override
-	public List<OrderItemsDTO> listByOrder(Integer orderId) throws Exception {
+	public List<OrderItemsDTO> listByOrder(Integer userId, Integer orderId) throws Exception {
 		log.debug("listByOrder {}", orderId);
+		// un USER vede solo le righe dei propri ordini
+		ordersR.findById(orderId)
+				.ifPresent(o -> currentUser.checkOwner(userId, o.getUser().getId(), "ord-forbidden"));
 		List<OrderItems> lI = orderItemsR.findByOrderId(orderId);
 
 		return OrderItemsMap.buildOrderItemsDTO(lI);

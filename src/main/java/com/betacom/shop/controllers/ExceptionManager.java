@@ -5,6 +5,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import com.betacom.shop.dto.output.ResponseDTO;
 import com.betacom.shop.exceptions.ShopException;
@@ -28,6 +29,14 @@ public class ExceptionManager {
 				.build());
 	}
 
+
+	// file oltre spring.servlet.multipart.max-file-size
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	public ResponseEntity<ResponseDTO> handlerMaxUploadSize(MaxUploadSizeExceededException e) {
+		return ResponseEntity.badRequest().body(ResponseDTO.builder()
+				.msg(msgS.get("img-too-large"))
+				.build());
+	}
 
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ResponseDTO> handlerException(Exception e) {

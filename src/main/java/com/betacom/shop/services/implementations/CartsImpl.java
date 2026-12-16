@@ -18,6 +18,7 @@ import com.betacom.shop.repositories.ICartItemsRepository;
 import com.betacom.shop.repositories.ICartsRepository;
 import com.betacom.shop.repositories.IProductsVariantRepository;
 import com.betacom.shop.repositories.IUsersRepository;
+import com.betacom.shop.security.CurrentUser;
 import com.betacom.shop.services.interfaces.ICartsServices;
 
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ public class CartsImpl implements ICartsServices {
 	private final ICartItemsRepository itR;
 	private final IUsersRepository usR;
 	private final IProductsVariantRepository pdR;
+	private final CurrentUser currentUser;
 
 	// trova il carrello dell'utente; se non esiste lo crea
 	private Carts findOrCreateCart(Integer userId) {
@@ -62,10 +64,11 @@ public class CartsImpl implements ICartsServices {
 
 	@Transactional
 	@Override
-	public void addItem(CartItemReq req) throws Exception {
+	public void addItem(Integer userId, CartItemReq req) throws Exception {
 		log.debug("Aggiunta elemento {}", req);
 
-		Carts cart = findOrCreateCart(req.getUserId());
+		// si aggiunge sempre al carrello dell'utente loggato
+		Carts cart = findOrCreateCart(userId);
 
 		ProductsVariant variante = pdR.findById(req.getVariantId())
 				.orElseThrow(() -> new ShopException("var-ntfnd"));
@@ -99,10 +102,11 @@ public class CartsImpl implements ICartsServices {
 
 	@Transactional
 	@Override
-	public void updateItem(CartItemReq req) throws Exception {
+	public void updateItem(Integer userId, CartItemReq req) throws Exception {
 		log.debug("Modifica elemento {}", req);
 		CartItems riga= itR.findById(req.getId())
 				.orElseThrow(()-> new ShopException("cart-item-ntfnd"));
+		currentUser.checkOwner(userId, riga.getCart().getUser().getId(), "cart-forbidden");
 
 		checkAcquistabile(riga.getVariant());
 		checkStock(riga.getVariant(), req.getQuantity());
@@ -115,11 +119,12 @@ public class CartsImpl implements ICartsServices {
 
 	@Transactional
 	@Override
-	public void deleteItem(Integer id) throws Exception {
+	public void deleteItem(Integer userId, Integer id) throws Exception {
 		log.debug("Eliminazione elemento {}", id);
 		
 		CartItems riga = itR.findById(id)
 				.orElseThrow(() -> new ShopException("cart-item-ntfnd"));
+		currentUser.checkOwner(userId, riga.getCart().getUser().getId(), "cart-forbidden");
 
 		Carts cart = riga.getCart();
 		cart.getItems().remove(riga);   // orphanRemoval: tiene allineata la lista del carrello

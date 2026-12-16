@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.Comparator;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -19,9 +20,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.betacom.shop.TestAuth;
+import com.betacom.shop.carts.CartsTestData;
 import com.betacom.shop.dto.input.OrderItemsReq;
 import com.betacom.shop.dto.input.OrdersReq;
 import com.betacom.shop.dto.output.OrdersDTO;
+import com.betacom.shop.enums.Roles;
 import com.betacom.shop.enums.Size;
 import com.betacom.shop.orders.OrdersTestData;
 import com.betacom.shop.services.interfaces.IOrdersServices;
@@ -41,9 +45,18 @@ public class OrderItemsControllerTest {
 	private OrdersTestData data;
 
 	@Autowired
+	private CartsTestData carts;
+
+	@Autowired
 	private IOrdersServices ordersS;
 
 	private static Integer idOrdine;
+
+	@BeforeEach
+	public void login() throws Exception {
+		carts.prepare();   // non fa niente se i dati esistono già
+		TestAuth.login(carts.userId(), Roles.ADMIN);
+	}
 
 	private Integer variantM() {
 		return data.variantId(OrdersTestData.PRODOTTO, Size.M);
@@ -56,14 +69,13 @@ public class OrderItemsControllerTest {
 		data.prepare();
 
 		// un ordine con due righe (M x1 e M x2) su cui leggere
-		ordersS.create(OrdersReq.builder()
-				.userId(data.userId())
+		ordersS.create(data.userId(), OrdersReq.builder()
 				.shippingAddress("Via Roma 1")
 				.items(List.of(
 						OrderItemsReq.builder().variantId(variantM()).quantity(1).build(),
 						OrderItemsReq.builder().variantId(variantM()).quantity(2).build()))
 				.build());
-		idOrdine = ordersS.listByUser(data.userId()).stream()
+		idOrdine = ordersS.myOrders(data.userId()).stream()
 				.max(Comparator.comparing(OrdersDTO::getId)).orElseThrow().getId();
 	}
 
@@ -126,6 +138,6 @@ public class OrderItemsControllerTest {
 	public void cleanup() throws Exception {
 		log.debug("cleanup");
 		data.pulisci();
-		assertEquals(0, ordersS.listByUser(data.userId()).size());
+		assertEquals(0, ordersS.myOrders(data.userId()).size());
 	}
 }

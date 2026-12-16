@@ -1,6 +1,7 @@
 package com.betacom.shop.controllers;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,9 +13,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.betacom.shop.dto.input.LoginReq;
 import com.betacom.shop.dto.input.UsersReq;
 import com.betacom.shop.dto.input.ValidationGroup;
+import com.betacom.shop.dto.output.MeDTO;
 import com.betacom.shop.dto.output.ResponseDTO;
 import com.betacom.shop.services.interfaces.IUsersServices;
 
@@ -40,10 +41,11 @@ public class UsersController {
 
 	@PatchMapping("/update")
 	public ResponseEntity<ResponseDTO> update(
+			@AuthenticationPrincipal(expression = "claims['userId']") Long userId,
 			@Validated(ValidationGroup.Update.class)
 			@RequestBody UsersReq req) throws Exception {
 		log.debug("update {}", req.getId());
-		usersS.update(req);
+		usersS.update(userId.intValue(), req);
 		return ResponseEntity.ok(ResponseDTO.builder().msg("Update successfull").build());
 	}
 
@@ -60,17 +62,19 @@ public class UsersController {
 		return ResponseEntity.ok(usersS.list());
 	}
 
-	@GetMapping("/getById")
-	public ResponseEntity<Object> getById(@RequestParam Integer id) throws Exception {
-		log.debug("getById {}", id);
-		return ResponseEntity.ok(usersS.getById(id));
+	// dati dell'utente loggato: il frontend lo chiama dopo login e refresh
+	@GetMapping("/me")
+	public ResponseEntity<MeDTO> me(
+			@AuthenticationPrincipal(expression = "claims['userId']") Long userId) throws Exception {
+		log.debug("me {}", userId);
+		return ResponseEntity.ok(usersS.me(userId.intValue()));
 	}
 
-	@PostMapping("/login")
-	public ResponseEntity<Object> login(
-			@Validated(ValidationGroup.Create.class)
-			@RequestBody LoginReq req) throws Exception {
-		log.debug("login {}", req.getUsername());
-		return ResponseEntity.ok(usersS.login(req));
+	@GetMapping("/getById")
+	public ResponseEntity<Object> getById(
+			@AuthenticationPrincipal(expression = "claims['userId']") Long userId,
+			@RequestParam Integer id) throws Exception {
+		log.debug("getById {}", id);
+		return ResponseEntity.ok(usersS.getById(userId.intValue(), id));
 	}
 }

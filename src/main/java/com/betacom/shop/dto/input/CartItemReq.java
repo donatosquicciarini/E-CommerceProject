@@ -24,9 +24,6 @@ public class CartItemReq {
 	@NotNull(groups = {ValidationGroup.Update.class}, message = "cart-no-id")
 	private Integer id;
 
-	@NotNull(groups = {ValidationGroup.Create.class}, message = "cart-no-user")
-	private Integer userId;
-
 	@NotNull(groups = {ValidationGroup.Create.class}, message = "cart-no-var")
 	private Integer variantId;
 

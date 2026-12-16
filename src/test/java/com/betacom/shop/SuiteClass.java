@@ -17,6 +17,9 @@ import com.betacom.shop.productsvariant.ProductsVariantControllerTest;
 import com.betacom.shop.productsvariant.ProductsVariantServiceTest;
 import com.betacom.shop.reviews.ReviewsControllerTest;
 import com.betacom.shop.reviews.ReviewsServiceTest;
+import com.betacom.shop.security.TokenFalsificatiTest;
+import com.betacom.shop.upload.UploadControllerTest;
+import com.betacom.shop.upload.UploadSizeTest;
 import com.betacom.shop.users.UsersControllerTest;
 import com.betacom.shop.users.UsersServiceTest;
 
@@ -27,12 +30,15 @@ import com.betacom.shop.users.UsersServiceTest;
 	ProductsVariantControllerTest.class,
 	UsersServiceTest.class,
 	UsersControllerTest.class,
+	TokenFalsificatiTest.class,
 	ReviewsServiceTest.class,
 	ReviewsControllerTest.class,
 	CategoriesServiceTest.class,
 	CategoriesControllerTest.class,
 	ProductsServiceTest.class,
 	ProductsControllerTest.class,
+	UploadControllerTest.class,
+	UploadSizeTest.class,
 	CartsServiceTest.class,
 	CartsControllerTest.class,
 	OrdersServiceTest.class,

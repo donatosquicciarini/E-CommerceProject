@@ -7,9 +7,9 @@ import com.betacom.shop.dto.output.ReviewsDTO;
 
 public interface IReviewsServices {
 
-	void create(ReviewsReq req) throws Exception;
-	void update(ReviewsReq req) throws Exception;
-	void delete(Integer id) throws Exception;
+	void create(Integer userId, ReviewsReq req) throws Exception;
+	void update(Integer userId, ReviewsReq req) throws Exception;
+	void delete(Integer userId, Integer id) throws Exception;
 
 	List<ReviewsDTO> list() throws Exception;
 	ReviewsDTO getById(Integer id) throws Exception;

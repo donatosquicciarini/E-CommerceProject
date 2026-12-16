@@ -1,6 +1,7 @@
 package com.betacom.shop.controllers;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,26 +31,30 @@ public class ReviewsController {
 
 	@PostMapping("/create")
 	public ResponseEntity<ResponseDTO> create(
+			@AuthenticationPrincipal(expression = "claims['userId']") Long userId,
 			@Validated(ValidationGroup.Create.class)
 			@RequestBody ReviewsReq req) throws Exception {
 		log.debug("create {}", req);
-		reviewsS.create(req);
+		reviewsS.create(userId.intValue(), req);
 		return ResponseEntity.ok(ResponseDTO.builder().msg("Create successfull").build());
 	}
 
 	@PatchMapping("/update")
 	public ResponseEntity<ResponseDTO> update(
+			@AuthenticationPrincipal(expression = "claims['userId']") Long userId,
 			@Validated(ValidationGroup.Update.class)
 			@RequestBody ReviewsReq req) throws Exception {
 		log.debug("update {}", req);
-		reviewsS.update(req);
+		reviewsS.update(userId.intValue(), req);
 		return ResponseEntity.ok(ResponseDTO.builder().msg("Update successfull").build());
 	}
 
 	@DeleteMapping("/delete/{id}")
-	public ResponseEntity<ResponseDTO> delete(@PathVariable Integer id) throws Exception {
+	public ResponseEntity<ResponseDTO> delete(
+			@AuthenticationPrincipal(expression = "claims['userId']") Long userId,
+			@PathVariable Integer id) throws Exception {
 		log.debug("delete {}", id);
-		reviewsS.delete(id);
+		reviewsS.delete(userId.intValue(), id);
 		return ResponseEntity.ok(ResponseDTO.builder().msg("Delete successfull").build());
 	}
 

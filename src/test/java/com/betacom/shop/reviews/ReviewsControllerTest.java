@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -18,7 +19,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.betacom.shop.TestAuth;
 import com.betacom.shop.dto.input.ReviewsReq;
+import com.betacom.shop.enums.Roles;
 import com.betacom.shop.repositories.IReviewsRepository;
 
 import lombok.extern.slf4j.Slf4j;
@@ -42,9 +45,14 @@ public class ReviewsControllerTest {
 	@Autowired
 	private IReviewsRepository reviewsR;
 
+	@BeforeEach
+	public void login() throws Exception {
+		data.prepare();   // non fa niente se i dati esistono già
+		TestAuth.login(data.userId(ReviewsTestData.COMPRATORE), Roles.ADMIN);
+	}
+
 	private ReviewsReq review(Integer rating) {
 		return ReviewsReq.builder()
-				.userId(data.userId(ReviewsTestData.COMPRATORE))
 				.productId(data.productId(ReviewsTestData.PRODOTTO_A))
 				.rating(rating)
 				.comment("Recensione dal controller")
@@ -55,7 +63,6 @@ public class ReviewsControllerTest {
 	@Order(1)
 	public void createRest() throws Exception {
 		log.debug("createRest");
-		data.prepare();   // non fa niente se i dati esistono già
 
 		mockMvc.perform(post("/rest/reviews/create")
 				.contentType(MediaType.APPLICATION_JSON)

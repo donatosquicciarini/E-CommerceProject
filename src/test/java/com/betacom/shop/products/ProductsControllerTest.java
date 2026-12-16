@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import tools.jackson.core.type.TypeReference;
@@ -34,6 +36,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser(roles = "ADMIN")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class ProductsControllerTest {
 
@@ -315,5 +318,26 @@ public class ProductsControllerTest {
         mockMvc.perform(get("/rest/products/getById").param("id", dto.getId().toString()))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.msg").value("prod-ntfnd"));
+    }
+
+    @Test
+    @Order(20)
+    @WithMockUser(roles = "USER")
+    public void createDaUserVietato() throws Exception {
+        log.debug("createDaUserVietato");
+        ProductsReq req = prodotto(creaCategoria());
+        mockMvc.perform(post("/rest/products/create")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(req)))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @Order(21)
+    @WithAnonymousUser
+    public void catalogoPubblicoSenzaLogin() throws Exception {
+        log.debug("catalogoPubblicoSenzaLogin");
+        mockMvc.perform(get("/rest/products/list"))
+            .andExpect(status().isOk());
     }
 }

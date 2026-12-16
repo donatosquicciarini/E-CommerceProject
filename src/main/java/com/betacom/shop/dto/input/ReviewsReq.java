@@ -30,9 +30,6 @@ public class ReviewsReq {
 	@Size(max = 1000, groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "rev-comment-too-long")
 	private String comment;
 
-	@NotNull(groups = {ValidationGroup.Create.class}, message = "rev-no-user")
-	private Integer userId;
-
 	@NotNull(groups = {ValidationGroup.Create.class}, message = "rev-no-prod")
 	private Integer productId;
 }

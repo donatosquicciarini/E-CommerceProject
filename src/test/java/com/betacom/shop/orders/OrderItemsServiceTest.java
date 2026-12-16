@@ -15,7 +15,9 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.function.Executable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 
+import com.betacom.shop.carts.CartsTestData;
 import com.betacom.shop.dto.input.OrderItemsReq;
 import com.betacom.shop.dto.input.OrdersReq;
 import com.betacom.shop.dto.output.OrderItemsDTO;
@@ -30,6 +32,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @SpringBootTest
+@WithMockUser(username = CartsTestData.CLIENTE, roles = "ADMIN")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class OrderItemsServiceTest {
 
@@ -76,12 +79,11 @@ public class OrderItemsServiceTest {
 		data.prepare();
 
 		// serve un ordine esistente a cui agganciare le righe
-		ordersS.create(OrdersReq.builder()
-				.userId(data.userId())
+		ordersS.create(data.userId(), OrdersReq.builder()
 				.shippingAddress("Via Roma 1")
 				.items(List.of(req(null, OrdersTestData.PRODOTTO, Size.M, 1)))
 				.build());
-		idOrdine = ordersS.listByUser(data.userId()).stream()
+		idOrdine = ordersS.myOrders(data.userId()).stream()
 				.max(Comparator.comparing(OrdersDTO::getId)).orElseThrow().getId();
 	}
 
@@ -91,7 +93,7 @@ public class OrderItemsServiceTest {
 	@Order(2)
 	public void listByOrderConRigaDellOrdine() throws Exception {
 		log.debug("listByOrderConRigaDellOrdine");
-		List<OrderItemsDTO> righe = orderItemsS.listByOrder(idOrdine);
+		List<OrderItemsDTO> righe = orderItemsS.listByOrder(data.userId(), idOrdine);
 
 		assertEquals(1, righe.size());
 		assertEquals(idOrdine, righe.get(0).getOrderId());
@@ -110,7 +112,7 @@ public class OrderItemsServiceTest {
 		assertEquals(0, new BigDecimal("100.00").compareTo(totaleRiga), "prezzo 50.00 x 2");
 		assertEquals(stockPrima - 2, stockM());
 
-		List<OrderItemsDTO> righe = orderItemsS.listByOrder(idOrdine);
+		List<OrderItemsDTO> righe = orderItemsS.listByOrder(data.userId(), idOrdine);
 		assertEquals(2, righe.size());
 		OrderItemsDTO nuova = righe.stream().max(Comparator.comparing(OrderItemsDTO::getId)).orElseThrow();
 		assertEquals(2, nuova.getQuantity());
@@ -162,14 +164,16 @@ public class OrderItemsServiceTest {
 	@Order(6)
 	public void listByOrderNonModificatoDagliErrori() throws Exception {
 		log.debug("listByOrderNonModificatoDagliErrori");
-		assertEquals(2, orderItemsS.listByOrder(idOrdine).size());
+		// righe create con successo: setup (1), create (2), quantita' uguale allo stock (3).
+		// createErrori non deve averne aggiunte altre
+		assertEquals(3, orderItemsS.listByOrder(data.userId(), idOrdine).size());
 	}
 
 	@Test
 	@Order(7)
 	public void listByOrderInesistente() throws Exception {
 		log.debug("listByOrderInesistente");
-		assertEquals(0, orderItemsS.listByOrder(9999).size());
+		assertEquals(0, orderItemsS.listByOrder(data.userId(), 9999).size());
 	}
 
 	@Test
@@ -189,7 +193,7 @@ public class OrderItemsServiceTest {
 	@Order(9)
 	public void list() throws Exception {
 		log.debug("list");
-		assertTrue(orderItemsS.list().size() >= orderItemsS.listByOrder(idOrdine).size());
+		assertTrue(orderItemsS.list().size() >= orderItemsS.listByOrder(data.userId(), idOrdine).size());
 	}
 
 	// ---------- cleanup ----------
@@ -199,6 +203,6 @@ public class OrderItemsServiceTest {
 	public void cleanup() throws Exception {
 		log.debug("cleanup");
 		data.pulisci();
-		assertEquals(0, orderItemsS.listByOrder(idOrdine).size());
+		assertEquals(0, orderItemsS.listByOrder(data.userId(), idOrdine).size());
 	}
 }

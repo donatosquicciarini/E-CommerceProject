@@ -44,6 +44,6 @@ public class UsersReq {
 	@Size(max = 100, groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "user-email-too-long")
 	private String email;
 
-	@NotNull(groups = {ValidationGroup.Create.class}, message = "user-no-role")
+	// facoltativo: viene applicato solo se la richiesta arriva da un ADMIN (vedi UsersImpl)
 	private Roles role;
 }

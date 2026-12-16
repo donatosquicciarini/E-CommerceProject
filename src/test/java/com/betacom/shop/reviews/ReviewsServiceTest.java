@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 
 import com.betacom.shop.dto.input.ReviewsReq;
 import com.betacom.shop.dto.output.ReviewsDTO;
@@ -22,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @SpringBootTest
+@WithMockUser(username = ReviewsTestData.COMPRATORE, roles = "ADMIN")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class ReviewsServiceTest {
 
@@ -34,9 +36,8 @@ public class ReviewsServiceTest {
 	@Autowired
 	private ReviewsTestData data;
 
-	private ReviewsReq review(Integer userId, Integer productId, Integer rating) {
+	private ReviewsReq review(Integer productId, Integer rating) {
 		return ReviewsReq.builder()
-				.userId(userId)
 				.productId(productId)
 				.rating(rating)
 				.comment("Ottimi guantoni")
@@ -55,7 +56,7 @@ public class ReviewsServiceTest {
 	public void create() throws Exception {
 		log.debug("create");
 		Integer prodA = data.productId(ReviewsTestData.PRODOTTO_A);
-		reviewsS.create(review(data.userId(ReviewsTestData.COMPRATORE), prodA, 4));
+		reviewsS.create(data.userId(ReviewsTestData.COMPRATORE), review(prodA, 4));
 
 		List<ReviewsDTO> lR = reviewsS.listByProduct(prodA);
 		assertEquals(1, lR.size());
@@ -67,10 +68,9 @@ public class ReviewsServiceTest {
 	@Order(3)
 	public void createGiaRecensito() {
 		log.debug("createGiaRecensito");
-		ReviewsReq req = review(data.userId(ReviewsTestData.COMPRATORE),
-				data.productId(ReviewsTestData.PRODOTTO_A), 5);
+		ReviewsReq req = review(data.productId(ReviewsTestData.PRODOTTO_A), 5);
 
-		ShopException ex = assertThrows(ShopException.class, () -> reviewsS.create(req));
+		ShopException ex = assertThrows(ShopException.class, () -> reviewsS.create(data.userId(ReviewsTestData.COMPRATORE), req));
 		assertEquals("rev-fnd", ex.getMessage());
 	}
 
@@ -79,37 +79,29 @@ public class ReviewsServiceTest {
 	public void createOrdineNonConsegnato() {
 		log.debug("createOrdineNonConsegnato");
 		// il prodotto B è in un ordine SHIPPED, non ancora DELIVERED
-		ReviewsReq req = review(data.userId(ReviewsTestData.COMPRATORE),
-				data.productId(ReviewsTestData.PRODOTTO_B), 3);
+		ReviewsReq req = review(data.productId(ReviewsTestData.PRODOTTO_B), 3);
 
-		ShopException ex = assertThrows(ShopException.class, () -> reviewsS.create(req));
+		ShopException ex = assertThrows(ShopException.class, () -> reviewsS.create(data.userId(ReviewsTestData.COMPRATORE), req));
 		assertEquals("rev-not-purchased", ex.getMessage());
 	}
 
 	@Test
 	@Order(5)
+	@WithMockUser(username = ReviewsTestData.CURIOSO)
 	public void createMaiAcquistato() {
 		log.debug("createMaiAcquistato");
-		ReviewsReq req = review(data.userId(ReviewsTestData.CURIOSO),
-				data.productId(ReviewsTestData.PRODOTTO_A), 3);
+		ReviewsReq req = review(data.productId(ReviewsTestData.PRODOTTO_A), 3);
 
-		ShopException ex = assertThrows(ShopException.class, () -> reviewsS.create(req));
+		ShopException ex = assertThrows(ShopException.class, () -> reviewsS.create(data.userId(ReviewsTestData.CURIOSO), req));
 		assertEquals("rev-not-purchased", ex.getMessage());
 	}
 
 	@Test
 	@Order(6)
-	public void createUtenteOProdottoInesistente() {
-		log.debug("createUtenteOProdottoInesistente");
-		Integer prodA = data.productId(ReviewsTestData.PRODOTTO_A);
-		Integer userId = data.userId(ReviewsTestData.COMPRATORE);
-
+	public void createProdottoInesistente() {
+		log.debug("createProdottoInesistente");
 		ShopException ex = assertThrows(ShopException.class,
-				() -> reviewsS.create(review(99999, prodA, 3)));
-		assertEquals("user-ntfnd", ex.getMessage());
-
-		ex = assertThrows(ShopException.class,
-				() -> reviewsS.create(review(userId, 99999, 3)));
+				() -> reviewsS.create(data.userId(ReviewsTestData.COMPRATORE), review(99999, 3)));
 		assertEquals("prod-ntfnd", ex.getMessage());
 	}
 
@@ -132,7 +124,7 @@ public class ReviewsServiceTest {
 				.id(prima.getId())
 				.rating(5)
 				.build();   // comment null: non deve essere cancellato
-		reviewsS.update(req);
+		reviewsS.update(data.userId(ReviewsTestData.COMPRATORE), req);
 
 		ReviewsDTO dopo = reviewsS.getById(prima.getId());
 		assertEquals(5, dopo.getRating());
@@ -141,18 +133,35 @@ public class ReviewsServiceTest {
 
 	@Test
 	@Order(9)
+	@WithMockUser(username = ReviewsTestData.CURIOSO)
+	public void curiosoNonToccaRecensioniAltrui() throws Exception {
+		log.debug("curiosoNonToccaRecensioniAltrui");
+		Integer id = reviewsS.listByUser(data.userId(ReviewsTestData.COMPRATORE)).get(0).getId();
+
+		ShopException ex = assertThrows(ShopException.class,
+				() -> reviewsS.update(data.userId(ReviewsTestData.CURIOSO), ReviewsReq.builder().id(id).rating(1).build()));
+		assertEquals("rev-forbidden", ex.getMessage());
+
+		ex = assertThrows(ShopException.class, () -> reviewsS.delete(data.userId(ReviewsTestData.CURIOSO), id));
+		assertEquals("rev-forbidden", ex.getMessage());
+
+		assertEquals(5, reviewsS.getById(id).getRating());
+	}
+
+	@Test
+	@Order(10)
 	public void delete() throws Exception {
 		log.debug("delete");
 		Integer id = reviewsS.listByUser(data.userId(ReviewsTestData.COMPRATORE)).get(0).getId();
 
-		reviewsS.delete(id);
+		reviewsS.delete(data.userId(ReviewsTestData.COMPRATORE), id);
 
 		ShopException ex = assertThrows(ShopException.class, () -> reviewsS.getById(id));
 		assertEquals("rev-ntfnd", ex.getMessage());
 	}
 
 	@Test
-	@Order(10)
+	@Order(11)
 	public void deleteUtenteConOrdini() {
 		log.debug("deleteUtenteConOrdini");
 		Integer userId = data.userId(ReviewsTestData.COMPRATORE);

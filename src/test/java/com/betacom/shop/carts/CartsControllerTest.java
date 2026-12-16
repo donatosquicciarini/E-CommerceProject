@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -18,7 +19,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import com.betacom.shop.TestAuth;
 import com.betacom.shop.dto.input.CartItemReq;
+import com.betacom.shop.enums.Roles;
 import com.betacom.shop.enums.Size;
 import com.betacom.shop.services.interfaces.ICartsServices;
 
@@ -43,9 +46,14 @@ public class CartsControllerTest {
 	@Autowired
 	private ICartsServices cartsS;
 
+	@BeforeEach
+	public void login() throws Exception {
+		data.prepare();   // non fa niente se i dati esistono già
+		TestAuth.login(data.userId(), Roles.ADMIN);
+	}
+
 	private CartItemReq add(Integer quantity) {
 		return CartItemReq.builder()
-				.userId(data.userId())
 				.variantId(data.variantId(CartsTestData.PRODOTTO, Size.M))
 				.quantity(quantity)
 				.build();
@@ -61,7 +69,6 @@ public class CartsControllerTest {
 	@Order(1)
 	public void addItemRest() throws Exception {
 		log.debug("addItemRest");
-		data.prepare();
 
 		addRest(add(1))
 			.andExpect(status().isOk())
@@ -75,22 +82,19 @@ public class CartsControllerTest {
 		addRest(add(0))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.msg").value("cart-quantity-invalid"));
-
-		CartItemReq req = add(1);
-		req.setUserId(null);
-		addRest(req)
-			.andExpect(status().isBadRequest())
-			.andExpect(jsonPath("$.msg").value("cart-no-user"));
 	}
 
 	@Test
 	@Order(3)
 	public void getCartRest() throws Exception {
 		log.debug("getCartRest");
-		mockMvc.perform(get("/rest/cart/getCart/{userId}", data.userId()))
+		mockMvc.perform(get("/rest/cart/getCart"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.items.length()").value(1))
 			.andExpect(jsonPath("$.items[0].quantity").value(1));
+		mockMvc.perform(get("/rest/users/me"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.cartSize").value(1));
 	}
 
 	@Test

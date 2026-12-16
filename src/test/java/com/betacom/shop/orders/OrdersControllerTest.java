@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.Comparator;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -22,13 +23,17 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import com.betacom.shop.carts.CartsTestData;
 import com.betacom.shop.dto.input.CartItemReq;
 import com.betacom.shop.dto.input.OrderItemsReq;
 import com.betacom.shop.dto.input.OrdersReq;
 import com.betacom.shop.dto.output.OrdersDTO;
+import com.betacom.shop.enums.Roles;
 import com.betacom.shop.enums.Size;
 import com.betacom.shop.services.interfaces.ICartsServices;
 import com.betacom.shop.services.interfaces.IOrdersServices;
+
+import com.betacom.shop.TestAuth;
 
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.ObjectMapper;
@@ -51,10 +56,19 @@ public class OrdersControllerTest {
 	private OrdersTestData data;
 
 	@Autowired
+	private CartsTestData carts;
+
+	@Autowired
 	private IOrdersServices ordersS;
 
 	@Autowired
 	private ICartsServices cartsS;
+
+	@BeforeEach
+	public void login() throws Exception {
+		carts.prepare();   // non fa niente se i dati esistono già
+		TestAuth.login(carts.userId(), Roles.ADMIN);
+	}
 
 	// ---------- helper ----------
 
@@ -65,12 +79,12 @@ public class OrdersControllerTest {
 				.build();
 	}
 
-	private OrdersReq ordine(Integer userId, String indirizzo, List<OrderItemsReq> righe) {
-		return OrdersReq.builder().userId(userId).shippingAddress(indirizzo).items(righe).build();
+	private OrdersReq ordine(String indirizzo, List<OrderItemsReq> righe) {
+		return OrdersReq.builder().shippingAddress(indirizzo).items(righe).build();
 	}
 
 	private OrdersReq ordineM(Integer quantity) {
-		return ordine(data.userId(), INDIRIZZO, List.of(riga(OrdersTestData.PRODOTTO, Size.M, quantity)));
+		return ordine(INDIRIZZO, List.of(riga(OrdersTestData.PRODOTTO, Size.M, quantity)));
 	}
 
 	private ResultActions send(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder builder,
@@ -97,12 +111,12 @@ public class OrdersControllerTest {
 	}
 
 	private Integer idUltimoOrdine() throws Exception {
-		return ordersS.listByUser(data.userId()).stream()
+		return ordersS.myOrders(data.userId()).stream()
 				.max(Comparator.comparing(OrdersDTO::getId)).orElseThrow().getId();
 	}
 
 	private int numeroOrdini() throws Exception {
-		return ordersS.listByUser(data.userId()).size();
+		return ordersS.myOrders(data.userId()).size();
 	}
 
 	private static Integer idOrdine;
@@ -121,7 +135,7 @@ public class OrdersControllerTest {
 
 		idOrdine = idUltimoOrdine();
 
-		mockMvc.perform(get("/rest/orders/listByUser").param("userId", String.valueOf(data.userId())))
+		mockMvc.perform(get("/rest/orders/myOrders"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.length()").value(1))
 			.andExpect(jsonPath("$[0].id").value(idOrdine))
@@ -138,29 +152,25 @@ public class OrdersControllerTest {
 		log.debug("createNonValido");
 		List<OrderItemsReq> ok = List.of(riga(OrdersTestData.PRODOTTO, Size.M, 1));
 
-		createRest(ordine(null, INDIRIZZO, ok))
-			.andExpect(status().isBadRequest())
-			.andExpect(jsonPath("$.msg").value("ord-user-invalid"));
-
-		createRest(ordine(data.userId(), "   ", ok))
+		createRest(ordine("   ", ok))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.msg").value("ord-no-add"));
 
-		createRest(ordine(data.userId(), INDIRIZZO, List.of()))
+		createRest(ordine(INDIRIZZO, List.of()))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.msg").value("ord-no-items"));
 
-		createRest(ordine(data.userId(), INDIRIZZO, List.of(riga(OrdersTestData.PRODOTTO, Size.M, 0))))
+		createRest(ordine(INDIRIZZO, List.of(riga(OrdersTestData.PRODOTTO, Size.M, 0))))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.msg").value("ordit-quantity-invalid"));
 
-		createRest(ordine(data.userId(), INDIRIZZO, List.of(riga(OrdersTestData.PRODOTTO, Size.M, null))))
+		createRest(ordine(INDIRIZZO, List.of(riga(OrdersTestData.PRODOTTO, Size.M, null))))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.msg").value("ordit-quantity-invalid"));
 
 		OrderItemsReq senzaVariante = riga(OrdersTestData.PRODOTTO, Size.M, 1);
 		senzaVariante.setVariantId(null);
-		createRest(ordine(data.userId(), INDIRIZZO, List.of(senzaVariante)))
+		createRest(ordine(INDIRIZZO, List.of(senzaVariante)))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.msg").value("ordit-no-var"));
 
@@ -173,19 +183,15 @@ public class OrdersControllerTest {
 	@Order(3)
 	public void createErroriDiBusiness() throws Exception {
 		log.debug("createErroriDiBusiness");
-		createRest(ordine(9999, INDIRIZZO, List.of(riga(OrdersTestData.PRODOTTO, Size.M, 1))))
-			.andExpect(status().isBadRequest())
-			.andExpect(jsonPath("$.msg").value("user-ntfnd"));
-
-		createRest(ordine(data.userId(), INDIRIZZO, List.of(riga(OrdersTestData.PRODOTTO, Size.L, 3))))
+		createRest(ordine(INDIRIZZO, List.of(riga(OrdersTestData.PRODOTTO, Size.L, 3))))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.msg").value("stock-insuff"));
 
-		createRest(ordine(data.userId(), INDIRIZZO, List.of(riga(OrdersTestData.PRODOTTO, Size.S, 1))))
+		createRest(ordine(INDIRIZZO, List.of(riga(OrdersTestData.PRODOTTO, Size.S, 1))))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.msg").value("var-ntact"));
 
-		createRest(ordine(data.userId(), INDIRIZZO, List.of(riga(OrdersTestData.PRODOTTO_SPENTO, Size.M, 1))))
+		createRest(ordine(INDIRIZZO, List.of(riga(OrdersTestData.PRODOTTO_SPENTO, Size.M, 1))))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.msg").value("prod-ntact"));
 
@@ -202,7 +208,7 @@ public class OrdersControllerTest {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.msg").value("Update Sucessfull"));
 
-		mockMvc.perform(get("/rest/orders/listByUser").param("userId", String.valueOf(data.userId())))
+		mockMvc.perform(get("/rest/orders/myOrders"))
 			.andExpect(jsonPath("$[0].shippingAddress").value("Nuova 2"));
 	}
 
@@ -273,19 +279,11 @@ public class OrdersControllerTest {
 	@Order(9)
 	public void createFromCartErrori() throws Exception {
 		log.debug("createFromCartErrori");
-		createFromCartRest(OrdersReq.builder().shippingAddress(INDIRIZZO).build())
-			.andExpect(status().isBadRequest())
-			.andExpect(jsonPath("$.msg").value("ord-user-invalid"));
-
-		createFromCartRest(OrdersReq.builder().userId(data.userId()).shippingAddress("  ").build())
+		createFromCartRest(OrdersReq.builder().shippingAddress("  ").build())
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.msg").value("ord-no-add"));
 
-		createFromCartRest(OrdersReq.builder().userId(9999).shippingAddress(INDIRIZZO).build())
-			.andExpect(status().isBadRequest())
-			.andExpect(jsonPath("$.msg").value("user-ntfnd"));
-
-		createFromCartRest(OrdersReq.builder().userId(data.userId()).shippingAddress(INDIRIZZO).build())
+		createFromCartRest(OrdersReq.builder().shippingAddress(INDIRIZZO).build())
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.msg").value("cart-empty"));
 	}
@@ -295,13 +293,12 @@ public class OrdersControllerTest {
 	public void createFromCartRest() throws Exception {
 		log.debug("createFromCartRest");
 		int ordiniPrima = numeroOrdini();
-		cartsS.addItem(CartItemReq.builder()
-				.userId(data.userId())
+		cartsS.addItem(data.userId(), CartItemReq.builder()
 				.variantId(data.variantId(OrdersTestData.PRODOTTO, Size.M))
 				.quantity(2)
 				.build());
 
-		createFromCartRest(OrdersReq.builder().userId(data.userId()).shippingAddress(INDIRIZZO).build())
+		createFromCartRest(OrdersReq.builder().shippingAddress(INDIRIZZO).build())
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.msg").value("Create Sucessfull"));
 
@@ -309,7 +306,7 @@ public class OrdersControllerTest {
 		assertEquals(0, cartsS.getCart(data.userId()).getItems().size());
 
 		// il carrello e' vuoto: un secondo checkout deve fallire
-		createFromCartRest(OrdersReq.builder().userId(data.userId()).shippingAddress(INDIRIZZO).build())
+		createFromCartRest(OrdersReq.builder().shippingAddress(INDIRIZZO).build())
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.msg").value("cart-empty"));
 	}
@@ -327,14 +324,38 @@ public class OrdersControllerTest {
 
 	@Test
 	@Order(12)
-	public void listByUserSenzaOrdini() throws Exception {
-		log.debug("listByUserSenzaOrdini");
-		mockMvc.perform(get("/rest/orders/listByUser").param("userId", "9999"))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.length()").value(0));
-
-		mockMvc.perform(get("/rest/orders/listByUser")).andExpect(status().is4xxClientError());
+	public void listByStatusNonValido() throws Exception {
+		log.debug("listByStatusNonValido");
 		mockMvc.perform(get("/rest/orders/listByStatus").param("status", "BOH")).andExpect(status().is4xxClientError());
+	}
+
+	// ---------- il cliente paga e annulla ----------
+
+	@Test
+	@Order(13)
+	public void clientePagaEAnnullaRest() throws Exception {
+		log.debug("clientePagaEAnnullaRest");
+		TestAuth.login(data.userId(), Roles.USER);
+		createRest(ordineM(1)).andExpect(status().isOk());
+		Integer id = idUltimoOrdine();
+
+		mockMvc.perform(patch("/rest/orders/pay/" + id))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.msg").value("Pagamento registrato"));
+		mockMvc.perform(patch("/rest/orders/cancel/" + id))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.msg").value("Ordine annullato"));
+		mockMvc.perform(patch("/rest/orders/cancel/" + id))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.msg").value("ord-status-invalid"));
+	}
+
+	@Test
+	@Order(14)
+	public void changeStatusVietatoAlCliente() throws Exception {
+		log.debug("changeStatusVietatoAlCliente");
+		TestAuth.login(data.userId(), Roles.USER);
+		changeStatusRest(idOrdine, "DELIVERED").andExpect(status().isForbidden());
 	}
 
 	// ---------- cleanup ----------

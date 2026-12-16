@@ -11,7 +11,7 @@ public interface IOrderItemsServices {
 	BigDecimal create(OrderItemsReq req) throws Exception;
 	List<OrderItemsDTO> list() throws Exception;
 	
-	List<OrderItemsDTO>  listByOrder(Integer orderId) throws Exception;
+	List<OrderItemsDTO>  listByOrder(Integer userId, Integer orderId) throws Exception;
 	List<OrderItemsDTO>  listByVariant(Integer variantId) throws Exception;
 
 }

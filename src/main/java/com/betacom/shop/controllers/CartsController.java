@@ -1,6 +1,7 @@
 package com.betacom.shop.controllers;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,36 +30,40 @@ public class CartsController {
 	
 	@PostMapping ("/addItem")
 	public ResponseEntity<ResponseDTO> create(
+			@AuthenticationPrincipal(expression = "claims['userId']") Long userId,
 			@Validated(ValidationGroup.Create.class)
 			@RequestBody CartItemReq req) throws Exception  {
 		
-		cS.addItem(req);
+		cS.addItem(userId.intValue(), req);
 		return ResponseEntity.ok(ResponseDTO.builder().msg("Creazione riuscita").build());
 	}
 	
 	@PatchMapping ("/updateItem")
 	public ResponseEntity<ResponseDTO> updateItem (
+			@AuthenticationPrincipal(expression = "claims['userId']") Long userId,
 			@Validated(ValidationGroup.Update.class)
 			@RequestBody CartItemReq req) throws Exception {
 	
-		cS.updateItem(req);
+		cS.updateItem(userId.intValue(), req);
 		return ResponseEntity.ok(ResponseDTO.builder().msg("Aggiornamento riuscito").build());
 	
 	}
 	
 	@DeleteMapping ("/deleteItem/{id}")
 	public ResponseEntity<ResponseDTO> deleteItem (
+			@AuthenticationPrincipal(expression = "claims['userId']") Long userId,
 			@PathVariable Integer id) throws Exception {
 		
-		cS.deleteItem(id);
+		cS.deleteItem(userId.intValue(), id);
 		return ResponseEntity.ok(ResponseDTO.builder().msg("Eliminazione Riuscita").build());
 	}
 	
-	@GetMapping("/getCart/{userId}")
+	// carrello dell'utente loggato
+	@GetMapping("/getCart")
 	public ResponseEntity<CartsDTO> getCart (
-			@PathVariable Integer userId) throws Exception {
+			@AuthenticationPrincipal(expression = "claims['userId']") Long userId) throws Exception {
 		
-		return ResponseEntity.ok(cS.getCart(userId));
+		return ResponseEntity.ok(cS.getCart(userId.intValue()));
 	}
 	
 	
