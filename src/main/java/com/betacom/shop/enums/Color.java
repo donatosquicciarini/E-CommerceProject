@@ -10,7 +10,7 @@ public enum Color {
     ARANCIONE,
     ROSSA,
     GRIGIO,
-    CASTANEO,
+    CASTANO,
     MARRONE,
-    AZURRO
+    AZZURRO
 }
