@@ -19,6 +19,8 @@ public class OrderItemsDTO {
 	private Integer id;
 	private Integer orderId;
 	private ProductsVariantDTO variant;
+	private String productName;
+	private String imageUrl;
 	private Integer quantity;
 	private BigDecimal purchasePrice;
 }

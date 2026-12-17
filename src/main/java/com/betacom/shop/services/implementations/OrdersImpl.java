@@ -225,5 +225,13 @@ public class OrdersImpl implements IOrdersServices {
 		return OrdersMap.buildOrdersDTO(lO);
 	}
 
+	// dettaglio: un USER vede solo i propri ordini, un ADMIN tutti
+	@Transactional(readOnly = true)
+	@Override
+	public OrdersDTO getById(Integer userId, Integer id) throws Exception {
+		log.debug("getById {}", id);
+		return OrdersMap.buildOrdersDTO(caricaMio(userId, id));
+	}
+
 
 }

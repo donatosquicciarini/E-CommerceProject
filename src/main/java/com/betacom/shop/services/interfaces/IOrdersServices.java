@@ -17,5 +17,6 @@ public interface IOrdersServices {
 	
 	List<OrdersDTO> listByStatus(OrderStatus status) throws Exception;
 	List<OrdersDTO> myOrders(Integer userId) throws Exception;
+	OrdersDTO getById(Integer userId, Integer id) throws Exception;
 
 }

@@ -121,4 +121,13 @@ public class OrdersController {
 
 		return ResponseEntity.ok(ordersS.myOrders(userId.intValue()));
 	}
+	
+	// dettaglio di un ordine: i controlli sul proprietario sono nel service
+	@GetMapping("/getById")
+	public ResponseEntity<Object> getById(
+						@AuthenticationPrincipal(expression = "claims['userId']") Long userId,
+						@RequestParam Integer id) throws Exception {
+
+		return ResponseEntity.ok(ordersS.getById(userId.intValue(), id));
+	}
 }

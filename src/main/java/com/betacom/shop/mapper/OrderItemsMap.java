@@ -14,6 +14,8 @@ public class OrderItemsMap {
 				.purchasePrice(oI.getPurchasePrice())
 				.quantity(oI.getQuantity())
 				.variant(ProductsVariantMap.buildProductsVariantDTO(oI.getVariant()))
+				.productName(oI.getVariant().getProduct().getName())
+				.imageUrl(oI.getVariant().getProduct().getImageUrl())
 				.build();
 	}
 	
