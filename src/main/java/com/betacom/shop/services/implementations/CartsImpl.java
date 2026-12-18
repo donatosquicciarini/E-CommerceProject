@@ -34,6 +34,7 @@ public class CartsImpl implements ICartsServices {
 	private final IUsersRepository usR;
 	private final IProductsVariantRepository pdR;
 	private final CurrentUser currentUser;
+	private final CartsMap cartsMap;
 
 	// trova il carrello dell'utente; se non esiste lo crea
 	private Carts findOrCreateCart(Integer userId) {
@@ -59,7 +60,7 @@ public class CartsImpl implements ICartsServices {
 		log.debug("Carrello per utente {}", userId);
 
 		Carts cart = findOrCreateCart(userId);
-		return CartsMap.buildCartsDTO(cart);
+		return cartsMap.buildCartsDTO(cart);
 	}
 
 	@Transactional

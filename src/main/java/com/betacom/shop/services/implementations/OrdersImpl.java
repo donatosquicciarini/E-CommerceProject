@@ -38,6 +38,7 @@ public class OrdersImpl implements IOrdersServices {
     private final ICartsRepository cartsR;
     private final IOrderItemsServices orderItemsS;
     private final CurrentUser currentUser;
+    private final OrdersMap ordersMap;
 
     @Transactional
     @Override
@@ -204,7 +205,7 @@ public class OrdersImpl implements IOrdersServices {
 	@Override
 	public List<OrdersDTO> list() throws Exception {
 		List<Orders> lO = ordersR.findAll();
-		return OrdersMap.buildOrdersDTO(lO);
+		return ordersMap.buildOrdersDTO(lO);
 	}
 
 	@Transactional(readOnly = true)
@@ -213,7 +214,7 @@ public class OrdersImpl implements IOrdersServices {
 		log.debug("listByStatus {}", status);
 		List<Orders> lO = ordersR.findByStatus(status);
 
-		return OrdersMap.buildOrdersDTO(lO);
+		return ordersMap.buildOrdersDTO(lO);
 	}
 
 	@Transactional(readOnly = true)
@@ -222,7 +223,7 @@ public class OrdersImpl implements IOrdersServices {
 		log.debug("myOrders {}", userId);
 		List<Orders> lO = ordersR.findByUserId(userId);
 
-		return OrdersMap.buildOrdersDTO(lO);
+		return ordersMap.buildOrdersDTO(lO);
 	}
 
 	// dettaglio: un USER vede solo i propri ordini, un ADMIN tutti
@@ -230,7 +231,7 @@ public class OrdersImpl implements IOrdersServices {
 	@Override
 	public OrdersDTO getById(Integer userId, Integer id) throws Exception {
 		log.debug("getById {}", id);
-		return OrdersMap.buildOrdersDTO(caricaMio(userId, id));
+		return ordersMap.buildOrdersDTO(caricaMio(userId, id));
 	}
 
 

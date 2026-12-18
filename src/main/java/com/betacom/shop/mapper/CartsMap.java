@@ -3,15 +3,22 @@ package com.betacom.shop.mapper;
 import java.math.BigDecimal;
 import java.util.List;
 
+import org.springframework.stereotype.Component;
+
 import com.betacom.shop.dto.output.CartItemsDTO;
 import com.betacom.shop.dto.output.CartsDTO;
 import com.betacom.shop.models.Carts;
 
-public class CartsMap {
-	
-	public static CartsDTO buildCartsDTO(Carts c) {
+import lombok.RequiredArgsConstructor;
 
-		List<CartItemsDTO> items = CartItemsMap.buildCartItemsDTO(c.getItems());
+@RequiredArgsConstructor
+@Component
+public class CartsMap {
+	private final CartItemsMap cartItemsMap;
+	
+	public CartsDTO buildCartsDTO(Carts c) {
+
+		List<CartItemsDTO> items = cartItemsMap.buildCartItemsDTO(c.getItems());
 
 		BigDecimal total = items.stream()
 				.map(i -> i.getSubtotal())

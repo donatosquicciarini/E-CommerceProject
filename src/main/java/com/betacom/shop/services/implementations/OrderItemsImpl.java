@@ -32,6 +32,7 @@ public class OrderItemsImpl implements IOrderItemsServices {
     private final IOrdersRepository ordersR;
     private final IProductsVariantRepository variantsR;
     private final CurrentUser currentUser;
+    private final OrderItemsMap orderItemsMap;
 
     @Transactional
     @Override
@@ -85,7 +86,7 @@ public class OrderItemsImpl implements IOrderItemsServices {
 	@Override
 	public List<OrderItemsDTO> list() throws Exception {
 		List<OrderItems> lI = orderItemsR.findAll();
-		return OrderItemsMap.buildOrderItemsDTO(lI);
+		return orderItemsMap.buildOrderItemsDTO(lI);
 	}
 
 	@Transactional(readOnly = true)
@@ -97,7 +98,7 @@ public class OrderItemsImpl implements IOrderItemsServices {
 				.ifPresent(o -> currentUser.checkOwner(userId, o.getUser().getId(), "ord-forbidden"));
 		List<OrderItems> lI = orderItemsR.findByOrderId(orderId);
 
-		return OrderItemsMap.buildOrderItemsDTO(lI);
+		return orderItemsMap.buildOrderItemsDTO(lI);
 	}
 
 	@Transactional(readOnly = true)
@@ -106,6 +107,6 @@ public class OrderItemsImpl implements IOrderItemsServices {
 		log.debug("listByVariant {}", variantId);
 		List<OrderItems> lI = orderItemsR.findByVariantId(variantId);
 
-		return OrderItemsMap.buildOrderItemsDTO(lI);
+		return orderItemsMap.buildOrderItemsDTO(lI);
 	}
 }

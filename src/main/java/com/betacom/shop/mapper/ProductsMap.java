@@ -2,14 +2,23 @@ package com.betacom.shop.mapper;
 
 import java.util.List;
 
+import org.springframework.stereotype.Component;
+
 import com.betacom.shop.dto.input.ProductsReq;
 import com.betacom.shop.dto.output.ProductsDTO;
 import com.betacom.shop.models.Categories;
 import com.betacom.shop.models.Products;
+import com.betacom.shop.services.interfaces.IUploadServices;
 
+import lombok.RequiredArgsConstructor;
+
+// @Component come VeicoloMapper del prof: serve IUploadServices per l'indirizzo completo della foto
+@RequiredArgsConstructor
+@Component
 public class ProductsMap {
+    private final IUploadServices uploadS;
 
-    public static ProductsDTO buildProductsDTO(Products p) {
+    public ProductsDTO buildProductsDTO(Products p) {
         return ProductsDTO.builder()
                 .id(p.getId())
                 .categoryId(p.getCategory().getId())
@@ -17,14 +26,14 @@ public class ProductsMap {
                 .brand(p.getBrand())
                 .description(p.getDescription())
                 .price(p.getPrice())
-                .imageUrl(p.getImageUrl())
+                .imageUrl(p.getImageUrl() == null ? null : uploadS.buildUrl(p.getImageUrl()))
                 .active(p.getActive())
                 .build();
     }
 
-    public static List<ProductsDTO> buildProductsDTO(List<Products> lP) {
+    public List<ProductsDTO> buildProductsDTO(List<Products> lP) {
         return lP.stream()
-                .map(ProductsMap::buildProductsDTO)
+                .map(p -> buildProductsDTO(p))
                 .toList();
     }
 

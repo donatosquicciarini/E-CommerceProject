@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,20 +20,17 @@ import com.betacom.shop.repositories.IProductsVariantRepository;
 import com.betacom.shop.repositories.IReviewsRepository;
 import com.betacom.shop.services.interfaces.IProductsServices;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class ProductsImpl implements IProductsServices{
 
-	  @Autowired
-	    private IProductsRepository productsRepository;
-
-	    @Autowired
-	    private ICategoriesRepository categoriesRepository;
-
-	    @Autowired
-	    private IProductsVariantRepository variantRepository;
-
-	    @Autowired
-	    private IReviewsRepository reviewsRepository;
+	    private final IProductsRepository productsRepository;
+	    private final ICategoriesRepository categoriesRepository;
+	    private final IProductsVariantRepository variantRepository;
+	    private final IReviewsRepository reviewsRepository;
+	    private final ProductsMap productsMap;
 
 	    @Transactional
 	    @Override
@@ -47,7 +43,7 @@ public class ProductsImpl implements IProductsServices{
 
 	        Products saved = productsRepository.save(products);
 
-	        return ProductsMap.buildProductsDTO(saved);
+	        return productsMap.buildProductsDTO(saved);
 	    }
 
 	    @Transactional
@@ -64,7 +60,7 @@ public class ProductsImpl implements IProductsServices{
 
 	        Products saved = productsRepository.save(products);
 
-	        return ProductsMap.buildProductsDTO(saved);
+	        return productsMap.buildProductsDTO(saved);
 	    }
 
 	    @Transactional(readOnly = true)
@@ -72,7 +68,7 @@ public class ProductsImpl implements IProductsServices{
 	    public Optional<ProductsDTO> findById(Integer id) {
 
 	        return productsRepository.findById(id)
-	                .map(ProductsMap::buildProductsDTO);
+	                .map(productsMap::buildProductsDTO);
 	    }
 
 	    @Transactional(readOnly = true)
@@ -81,7 +77,7 @@ public class ProductsImpl implements IProductsServices{
 
 	        return productsRepository.findAll()
 	                .stream()
-	                .map(ProductsMap::buildProductsDTO)
+	                .map(productsMap::buildProductsDTO)
 	                .collect(Collectors.toList());
 	    }
 
@@ -91,7 +87,7 @@ public class ProductsImpl implements IProductsServices{
 
 	        return productsRepository.findByCategoryId(categoryId)
 	                .stream()
-	                .map(ProductsMap::buildProductsDTO)
+	                .map(productsMap::buildProductsDTO)
 	                .collect(Collectors.toList());
 	    }
 
@@ -101,7 +97,7 @@ public class ProductsImpl implements IProductsServices{
 
 	        return productsRepository.findByBrand(brand)
 	                .stream()
-	                .map(ProductsMap::buildProductsDTO)
+	                .map(productsMap::buildProductsDTO)
 	                .collect(Collectors.toList());
 	    }
 
@@ -111,7 +107,7 @@ public class ProductsImpl implements IProductsServices{
 
 	        return productsRepository.findByNameContainingIgnoreCase(name)
 	                .stream()
-	                .map(ProductsMap::buildProductsDTO)
+	                .map(productsMap::buildProductsDTO)
 	                .collect(Collectors.toList());
 	    }
 
@@ -121,7 +117,7 @@ public class ProductsImpl implements IProductsServices{
 
 	        return productsRepository.findByActive(active)
 	                .stream()
-	                .map(ProductsMap::buildProductsDTO)
+	                .map(productsMap::buildProductsDTO)
 	                .collect(Collectors.toList());
 	    }
 
@@ -140,6 +136,6 @@ public class ProductsImpl implements IProductsServices{
 
 	        productsRepository.delete(products);
 
-	        return ProductsMap.buildProductsDTO(products);
+	        return productsMap.buildProductsDTO(products);
 	    }
 }

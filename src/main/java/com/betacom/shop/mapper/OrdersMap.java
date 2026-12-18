@@ -2,13 +2,20 @@ package com.betacom.shop.mapper;
 
 import java.util.List;
 
+import org.springframework.stereotype.Component;
+
 
 import com.betacom.shop.dto.output.OrdersDTO;
 import com.betacom.shop.models.Orders;
 
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+@Component
 public class OrdersMap {
+	private final OrderItemsMap orderItemsMap;
 	
-	public static OrdersDTO buildOrdersDTO(Orders o) {
+	public OrdersDTO buildOrdersDTO(Orders o) {
 		return OrdersDTO.builder()
 				.id(o.getId())
 				.user(UsersMap.buildUsersDTO(o.getUser()))
@@ -16,11 +23,11 @@ public class OrdersMap {
 				.status(o.getStatus())
 				.total(o.getTotal())
 				.shippingAddress(o.getShippingAddress())
-				.items(OrderItemsMap.buildOrderItemsDTO(o.getItems()))
+				.items(orderItemsMap.buildOrderItemsDTO(o.getItems()))
 				.build();
 	}
 	
-	public static List<OrdersDTO>  buildOrdersDTO(List<Orders> lO) {
+	public List<OrdersDTO>  buildOrdersDTO(List<Orders> lO) {
 		return lO.stream()
 				.map(o -> buildOrdersDTO(o))
 				.toList();		

@@ -111,8 +111,11 @@ public class UploadControllerTest {
 		}
 	}
 
+	// nel DTO c'è l'indirizzo completo (come VeicoloMapper del prof): nel db resta solo il nome
 	private String immagine(Integer id) {
-		return productsS.findById(id).orElseThrow().getImageUrl();
+		String url = productsS.findById(id).orElseThrow().getImageUrl();
+		assertTrue(url.endsWith("/images/" + url.substring(url.lastIndexOf('/') + 1)));
+		return url.substring(url.lastIndexOf('/') + 1);
 	}
 
 	// ---------- caricamento ----------
